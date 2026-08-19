@@ -1,0 +1,186 @@
+{
+  "algorithm": "dpgen:v1",
+  "note": "Gerado por spec/reference.mjs. Alterar qualquer valor aqui significa quebrar todas as senhas já em uso.",
+  "cases": [
+    {
+      "name": "standard/balanced",
+      "input": {
+        "master": "correct horse battery staple",
+        "service": "github.com",
+        "login": "roni",
+        "counter": 1,
+        "policy": {
+          "length": 16,
+          "lower": true,
+          "upper": true,
+          "digits": true,
+          "symbols": true,
+          "symbolSet": "safe",
+          "excludeAmbiguous": false
+        },
+        "cost": "balanced"
+      },
+      "expected": "VtM<64a8=E0$2Pr!"
+    },
+    {
+      "name": "standard/counter-2",
+      "input": {
+        "master": "correct horse battery staple",
+        "service": "github.com",
+        "login": "roni",
+        "counter": 2,
+        "policy": {
+          "length": 16,
+          "lower": true,
+          "upper": true,
+          "digits": true,
+          "symbols": true,
+          "symbolSet": "safe",
+          "excludeAmbiguous": false
+        },
+        "cost": "balanced"
+      },
+      "expected": "[e;)W|9};p+yCz?C"
+    },
+    {
+      "name": "standard/normalizacao",
+      "input": {
+        "master": "correct horse battery staple",
+        "service": "  GitHub.COM  ",
+        "login": "  RONI ",
+        "counter": 1,
+        "policy": {
+          "length": 16,
+          "lower": true,
+          "upper": true,
+          "digits": true,
+          "symbols": true,
+          "symbolSet": "safe",
+          "excludeAmbiguous": false
+        },
+        "cost": "balanced"
+      },
+      "expected": "VtM<64a8=E0$2Pr!"
+    },
+    {
+      "name": "compat/sem-simbolos",
+      "input": {
+        "master": "senha mestra com acentuação: ção ñ ü",
+        "service": "banco.com.br",
+        "login": "maria@example.com",
+        "counter": 1,
+        "policy": {
+          "length": 12,
+          "lower": true,
+          "upper": true,
+          "digits": true,
+          "symbols": false,
+          "symbolSet": "safe",
+          "excludeAmbiguous": true
+        },
+        "cost": "balanced"
+      },
+      "expected": "47LDjZmduNWQ"
+    },
+    {
+      "name": "long/32",
+      "input": {
+        "master": "ǝɹnɔǝs-ʎʇʇǝɹd 🔐",
+        "service": "aws.amazon.com",
+        "login": "root",
+        "counter": 7,
+        "policy": {
+          "length": 32,
+          "lower": true,
+          "upper": true,
+          "digits": true,
+          "symbols": true,
+          "symbolSet": "safe",
+          "excludeAmbiguous": false
+        },
+        "cost": "balanced"
+      },
+      "expected": "j5SnT&9s+2(dms/zuV{.JnkY/lR~05!~"
+    },
+    {
+      "name": "pin/digitos",
+      "input": {
+        "master": "p1n-master",
+        "service": "cofre",
+        "login": "",
+        "counter": 1,
+        "policy": {
+          "length": 6,
+          "lower": false,
+          "upper": false,
+          "digits": true,
+          "symbols": false,
+          "symbolSet": "safe",
+          "excludeAmbiguous": false
+        },
+        "cost": "fast"
+      },
+      "expected": "020100"
+    },
+    {
+      "name": "lowercase/tv",
+      "input": {
+        "master": "p1n-master",
+        "service": "netflix.com",
+        "login": "casa",
+        "counter": 1,
+        "policy": {
+          "length": 20,
+          "lower": true,
+          "upper": false,
+          "digits": false,
+          "symbols": false,
+          "symbolSet": "safe",
+          "excludeAmbiguous": false
+        },
+        "cost": "fast"
+      },
+      "expected": "wubaavjxlwhxcnzsheqc"
+    },
+    {
+      "name": "custom/64-estendido",
+      "input": {
+        "master": "x",
+        "service": "maximo.example",
+        "login": "u",
+        "counter": 9999,
+        "policy": {
+          "length": 64,
+          "lower": true,
+          "upper": true,
+          "digits": true,
+          "symbols": true,
+          "symbolSet": "extended",
+          "excludeAmbiguous": false
+        },
+        "cost": "high"
+      },
+      "expected": " ~6?2V1LX~-q1mIaQE0,2(=).q/2:paUkbmW?W#);>oIg|tp?eIP!ub<lq8d}cw "
+    },
+    {
+      "name": "custom/6-ambiguos-fora",
+      "input": {
+        "master": "x",
+        "service": "minimo.example",
+        "login": "u",
+        "counter": 1,
+        "policy": {
+          "length": 6,
+          "lower": true,
+          "upper": true,
+          "digits": true,
+          "symbols": true,
+          "symbolSet": "safe",
+          "excludeAmbiguous": true
+        },
+        "cost": "fast"
+      },
+      "expected": "E=Zd7n"
+    }
+  ]
+}

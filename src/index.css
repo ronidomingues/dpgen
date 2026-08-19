@@ -1,0 +1,269 @@
+@import 'tailwindcss';
+
+/* ---------------------------------------------------------------------------
+   Fontes
+   Apenas os subsets latinos, copiados de @fontsource-variable para public/fonts
+   (`npm run fonts:sync`). Auto-hospedadas para que a página não faça nenhuma
+   requisição a terceiros — condição para a CSP `font-src 'self'`.
+   --------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/inter-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('/fonts/jetbrains-mono-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ---------------------------------------------------------------------------
+   Tokens de tema (valores claros)
+   --------------------------------------------------------------------------- */
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas,
+    monospace;
+
+  --color-bg: #f6f7fb;
+  --color-bg-deep: #eceef6;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2f4fa;
+  --color-border: #dfe3ee;
+  --color-border-strong: #c6ccdf;
+  --color-fg: #10141c;
+  --color-fg-muted: #4c556b;
+  --color-fg-subtle: #737d95;
+
+  --color-accent: #6d28d9;
+  --color-accent-2: #0891b2;
+  --color-accent-soft: #ede9fe;
+  --color-on-accent: #ffffff;
+
+  --color-ok: #059669;
+  --color-warn: #b45309;
+  --color-danger: #be123c;
+
+  --radius-card: 1.25rem;
+
+  --shadow-card: 0 1px 2px rgb(16 20 28 / 0.04), 0 12px 32px -12px rgb(16 20 28 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(16 20 28 / 0.06), 0 24px 56px -20px rgb(16 20 28 / 0.28);
+}
+
+/* Escuro por preferência do sistema, a menos que o usuário tenha forçado claro. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-bg: #0b0f14;
+    --color-bg-deep: #070a0e;
+    --color-surface: #121821;
+    --color-surface-2: #1a2230;
+    --color-border: #232d3d;
+    --color-border-strong: #33415a;
+    --color-fg: #e6edf3;
+    --color-fg-muted: #9aa8bd;
+    --color-fg-subtle: #6b7a91;
+
+    --color-accent: #a78bfa;
+    --color-accent-2: #22d3ee;
+    --color-accent-soft: #241b45;
+    --color-on-accent: #0b0f14;
+
+    --color-ok: #34d399;
+    --color-warn: #fbbf24;
+    --color-danger: #fb7185;
+
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -16px rgb(0 0 0 / 0.7);
+    --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.5), 0 28px 64px -24px rgb(0 0 0 / 0.85);
+  }
+}
+
+/* Escolha explícita do usuário vence a preferência do sistema nos dois sentidos. */
+:root[data-theme='dark'] {
+  --color-bg: #0b0f14;
+  --color-bg-deep: #070a0e;
+  --color-surface: #121821;
+  --color-surface-2: #1a2230;
+  --color-border: #232d3d;
+  --color-border-strong: #33415a;
+  --color-fg: #e6edf3;
+  --color-fg-muted: #9aa8bd;
+  --color-fg-subtle: #6b7a91;
+
+  --color-accent: #a78bfa;
+  --color-accent-2: #22d3ee;
+  --color-accent-soft: #241b45;
+  --color-on-accent: #0b0f14;
+
+  --color-ok: #34d399;
+  --color-warn: #fbbf24;
+  --color-danger: #fb7185;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -16px rgb(0 0 0 / 0.7);
+  --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.5), 0 28px 64px -24px rgb(0 0 0 / 0.85);
+}
+
+/* ---------------------------------------------------------------------------
+   Base
+   --------------------------------------------------------------------------- */
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    /* Brilhos de acento no topo. Em px, e não em %, porque a porcentagem é
+       relativa à altura TOTAL da página — numa landing longa isso tingiria a
+       página inteira em vez de iluminar só o cabeçalho. */
+    background-image:
+      radial-gradient(
+        ellipse 900px 520px at 12% -160px,
+        color-mix(in oklab, var(--color-accent) 20%, transparent),
+        transparent
+      ),
+      radial-gradient(
+        ellipse 700px 420px at 92% -80px,
+        color-mix(in oklab, var(--color-accent-2) 14%, transparent),
+        transparent
+      );
+    background-repeat: no-repeat;
+    background-attachment: scroll;
+  }
+
+  /* Alvos de toque confortáveis no celular. */
+  button,
+  [role='button'],
+  a {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 0.375rem;
+  }
+
+  /* O teclado virtual não deve cobrir o campo em foco. */
+  input,
+  select,
+  textarea,
+  summary {
+    scroll-margin-block: 6rem;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-accent) 35%, transparent);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Utilitários do projeto
+   --------------------------------------------------------------------------- */
+
+@utility surface-card {
+  background-color: color-mix(in oklab, var(--color-surface) 88%, transparent);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(12px);
+}
+
+@utility text-gradient {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-accent),
+    var(--color-accent-2) 85%
+  );
+  background-clip: text;
+  color: transparent;
+}
+
+@utility accent-gradient {
+  background-image: linear-gradient(100deg, var(--color-accent), var(--color-accent-2) 90%);
+}
+
+@keyframes ard-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+/* Barra indeterminada durante a derivação — não há progresso real a reportar. */
+@utility progress-sweep {
+  animation: ard-sweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes ard-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility animate-rise {
+  animation: ard-rise 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
