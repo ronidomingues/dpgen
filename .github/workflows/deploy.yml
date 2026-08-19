@@ -1,0 +1,60 @@
+name: Deploy no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Só um deploy por vez; não cancela o que já está em andamento para não deixar
+# a página publicada num estado intermediário.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          # Node 24+: a implementação de referência usa o Argon2id nativo, e é
+          # ela que gera os vetores contra os quais o app é testado.
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      # A referência confere consigo mesma; a suíte confere a implementação do
+      # app (Argon2id em WASM) contra os mesmos vetores. Um build que quebre a
+      # reprodutibilidade das senhas não pode chegar ao ar.
+      - name: Conferir vetores da implementação de referência
+        run: npm run vectors
+
+      - name: Testes
+        run: npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
