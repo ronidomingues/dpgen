@@ -1,4 +1,4 @@
-name: Deploy no GitHub Pages
+name: Build and Push to andradasdev/dpgen
 
 on:
   push:
@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  build-and-push:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -38,23 +38,18 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/
+          # O Pages de destino serve a partir de andradasdev/dpgen, então o
+          # base path reflete o nome DESSE repo — não do repo fonte. Como os
+          # nomes coincidem (dpgen nos dois lados) isso dá na mesma aqui, mas
+          # é bom fixar explicitamente para não quebrar se um dos dois for
+          # renomeado no futuro.
+          BASE_PATH: /dpgen/
 
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v4
+      - name: Publicar dist em andradasdev/dpgen
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          personal_token: ${{ secrets.DPGEN_ANDRADASDEV }}
+          external_repository: andradasdev/dpgen
+          publish_branch: main
+          publish_dir: ./dist
+          force_orphan: true
