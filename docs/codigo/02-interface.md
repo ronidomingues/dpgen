@@ -1,0 +1,347 @@
+# 2 — Interface
+
+Os arquivos em [`src/components/`](../../src/components/) desenham a tela.
+**Nenhum deles calcula nada criptográfico** — eles coletam entradas, pedem a
+derivação e exibem o resultado.
+
+---
+
+## A montagem geral
+
+**[`App.tsx`](../../src/App.tsx) · 40 linhas**
+
+```tsx
+<I18nProvider>          {/* idioma disponível em qualquer componente */}
+  <a href="#gerador">Pular para o gerador</a>   {/* atalho de teclado */}
+  <TopBar />
+  <main>
+    <Hero />
+    <GeneratorCard />   {/* a ferramenta, logo abaixo da dobra */}
+    <HowItWorks />
+    <Security />
+    <Practice />
+    <Faq />
+  </main>
+  <Footer />
+</I18nProvider>
+```
+
+A ordem é a decisão de projeto mais importante da página: **a ferramenta vem
+antes da explicação**. Quem já sabe o que quer não precisa rolar; quem quer
+entender continua descendo.
+
+O primeiro elemento é um *skip link* — invisível até receber foco pelo teclado.
+Sem ele, quem navega por teclado ou leitor de tela teria que passar por toda a
+barra superior a cada carregamento.
+
+---
+
+## `GeneratorCard.tsx` — o formulário
+
+**368 linhas · [ver arquivo](../../src/components/generator/GeneratorCard.tsx)**
+
+O maior arquivo do projeto, e o mais importante da interface.
+
+### O estado
+
+```tsx
+const [master, setMaster] = useState('')
+const [service, setService] = useState('')
+const [login, setLogin] = useState('')
+const [counter, setCounter] = useState(1)
+const [policy, setPolicy] = useState<Policy>(DEFAULT_POLICY)
+const [cost, setCost] = useState<CostProfileId>(DEFAULT_COST_PROFILE)
+```
+
+Tudo em memória, nada persistido. Fechou a aba, sumiu.
+
+### Proteções no campo da senha-mestra
+
+```tsx
+<Field
+  type={showMaster ? 'text' : 'password'}
+  autoComplete="off"
+  autoCapitalize="off"
+  autoCorrect="off"
+  spellCheck={false}
+  data-1p-ignore=""      {/* 1Password */}
+  data-lpignore="true"   {/* LastPass */}
+  data-bwignore="true"   {/* Bitwarden */}
+/>
+```
+
+Cada atributo evita um vazamento específico:
+
+| Atributo | O que evita |
+|---|---|
+| `autoComplete="off"` | O navegador oferecer salvar a senha-mestra |
+| `autoCapitalize`, `autoCorrect` | O teclado do celular alterar o que foi digitado — mudaria a senha gerada |
+| `spellCheck={false}` | Corretores que enviam texto para servidores remotos |
+| `data-*ignore` | Gerenciadores de senha capturarem o campo |
+
+O `spellCheck` merece destaque: alguns corretores ortográficos **enviam o texto
+digitado para a nuvem**. Num campo de senha-mestra, isso seria catastrófico.
+
+Note também que não existe `<form>` com `action` em lugar nenhum da página. Não
+há para onde submeter, nem por acidente.
+
+### Detecção de resultado obsoleto
+
+```tsx
+const stale = result !== null && derivedSignature.current !== signature(input)
+```
+
+Se o usuário gera uma senha e depois muda o comprimento, a senha na tela deixa de
+corresponder aos parâmetros exibidos. Copiá-la seria um erro.
+
+A assinatura captura todos os parâmetros. Quando ela diverge, o painel muda de
+cor e mostra: *"Os parâmetros mudaram. Gere de novo para ver a senha
+correspondente."*
+
+Uma linha declarativa substitui vinte pontos onde seria preciso lembrar de
+invalidar o resultado manualmente.
+
+### Receita vinda da URL
+
+```tsx
+useEffect(() => {
+  function applyFromHash() {
+    const recipe = decodeRecipe(window.location.hash)
+    if (!recipe) return
+    setService(recipe.service); setLogin(recipe.login); …
+    masterRef.current?.focus()      // o único campo que falta
+  }
+  applyFromHash()
+  window.addEventListener('hashchange', applyFromHash)
+  return () => window.removeEventListener('hashchange', applyFromHash)
+}, [])
+```
+
+O ouvinte de `hashchange` existe por um motivo descoberto em teste: colar um link
+de receita na barra de endereços de uma aba **já aberta** muda só o fragmento e
+**não recarrega a página**. Sem o ouvinte, o link pareceria não funcionar.
+
+As âncoras da própria página (`#gerador`, `#faq`) não são afetadas porque
+`decodeRecipe` devolve `null` para qualquer fragmento que não seja uma receita.
+
+### O botão que gruda no rodapé
+
+```tsx
+className="sticky bottom-0 … sm:static sm:border-t-0 sm:bg-transparent"
+```
+
+No celular, "Gerar senha" fica fixo na base da tela enquanto o formulário rola —
+o polegar sempre alcança. No desktop, o cartão inteiro cabe na tela e uma barra
+fixa só cobriria campos.
+
+### Limpar tudo
+
+```tsx
+function handleClear() {
+  setMaster(''); setService(''); …
+  reset()                          // encerra o worker, levando a mestra junto
+  if (window.location.hash) {
+    history.replaceState(null, '', window.location.pathname + window.location.search)
+  }
+  masterRef.current?.focus()
+}
+```
+
+Limpar remove também o fragmento da URL — senão a receita reapareceria ao
+recarregar, e o botão não teria cumprido o que promete.
+
+---
+
+## `ResultPanel.tsx` — a senha na tela
+
+**170 linhas · [ver arquivo](../../src/components/generator/ResultPanel.tsx)**
+
+### Oculta por padrão
+
+```tsx
+const [revealed, setRevealed] = useState(false)
+useEffect(() => setRevealed(false), [password])
+```
+
+Uma senha nova sempre começa mascarada, mesmo que a anterior estivesse visível. A
+maioria das vezes o usuário quer **copiar**, não **ler** — e a senha na tela é
+uma exposição desnecessária.
+
+### Cópia com autodestruição
+
+```tsx
+const passwordClipboard = useClipboard({ autoClear: true })
+```
+
+A área de transferência é sobrescrita após 30 segundos. Detalhes e limitações em
+[useClipboard](./03-idioma-tema-estado.md#useclipboard--cópia-com-autodestruição).
+
+### Coloração por classe
+
+```tsx
+function classOf(char: string): string {
+  if (/[0-9]/.test(char)) return 'text-accent-2'   // ciano
+  if (/[a-zA-Z]/.test(char)) return 'text-fg'      // cor normal
+  return 'text-accent'                             // violeta: símbolos
+}
+```
+
+Ler `@k{)WlVZMK^0uelT` em preto e branco é penoso. Colorir por classe torna a
+digitação manual muito menos sujeita a erro — e espaços viram `␣` visível, senão
+seriam invisíveis no conjunto estendido.
+
+### O medidor de entropia
+
+```tsx
+const bits = entropyBits(policy)
+```
+
+Mostra "104 bits de entropia" para o formato padrão. **Isso é a entropia do
+formato, não da sua senha** — a real é o mínimo entre esse valor e a entropia da
+sua senha-mestra. A nuance está explicada em
+[BigInt §7](../bibliotecas/bigint-aritmetica/#7-entropia-da-senha-gerada--uma-nota-honesta).
+
+### Um bug real que os testes pegaram
+
+O botão de copiar a receita esconde o rótulo em telas estreitas:
+
+```tsx
+<span className="hidden sm:inline">{t.gen.result.recipe}</span>
+```
+
+No celular ele virava um ícone **sem nome acessível** — invisível para leitores de
+tela. A correção:
+
+```tsx
+aria-label={t.gen.result.recipe}
+```
+
+Foi encontrado por um teste automatizado em navegador real, que não conseguiu
+localizar o botão pelo nome.
+
+---
+
+## `AdvancedOptions.tsx` — os controles finos
+
+**141 linhas · [ver arquivo](../../src/components/generator/AdvancedOptions.tsx)**
+
+Recolhido por padrão. Quem não precisa, não vê.
+
+O aviso vem primeiro, em amarelo:
+
+> Qualquer mudança aqui gera uma senha completamente diferente. Anote o que
+> escolheu.
+
+Um detalhe de proteção: não é possível desligar o último conjunto de caracteres.
+
+```tsx
+const locked = selected && enabledCount === 1
+```
+
+Sem alfabeto não há senha — melhor impedir o clique do que mostrar um erro depois.
+
+---
+
+## `Fingerprint.tsx` — os três símbolos
+
+**84 linhas · [ver arquivo](../../src/components/generator/Fingerprint.tsx)**
+
+```tsx
+const timer = setTimeout(() => { masterFingerprint(master).then(setGlyphs) }, 180)
+```
+
+O atraso de 180 ms evita que as formas pisquem a cada tecla — a marca só cumpre
+sua função se for reconhecível de relance, e algo que pisca não é.
+
+```tsx
+if (!glyphs) return null
+```
+
+Com a mestra vazia, o componente some. Antes ele mostrava três círculos
+tracejados, que roubavam largura do campo numa tela de 360 px — corrigido na
+revisão visual em tela real.
+
+```tsx
+<div aria-hidden="true">
+```
+
+A marca é **escondida de leitores de tela**, de propósito. Descrevê-la em voz
+alta ("triângulo verde, estrela roxa, círculo azul") anunciaria em áudio
+justamente o que não deve ser dito em voz alta.
+
+---
+
+## `ui/primitives.tsx` — as peças reutilizáveis
+
+**249 linhas · [ver arquivo](../../src/components/ui/primitives.tsx)**
+
+`Button`, `IconButton`, `Field`, `Chip`, `Switch`, `Disclosure`. Definir uma vez
+garante consistência visual e de acessibilidade em toda a página.
+
+Dois cuidados que se repetem:
+
+**Alvo de toque de 44 px.** É a recomendação da Apple e da WCAG para uso com o
+dedo. `IconButton` tem `size-11` (44 px) mesmo com ícone de 20 px.
+
+**Rótulo obrigatório em botões de ícone.**
+
+```tsx
+export function IconButton({ label, … }: { label: string }) {
+  return <button aria-label={label} title={label} … />
+}
+```
+
+O `label` é **obrigatório** no tipo. Não é possível criar um botão de ícone anônimo
+— o TypeScript recusa.
+
+---
+
+## `sections/` — o texto da página
+
+**Sections.tsx (199) · Chrome.tsx (125) · FlowDiagram.tsx (187)**
+
+A seção **Segurança** é a que mais diz sobre o projeto. Ela tem duas colunas:
+"Protege você de" e "**Não** protege você de", com o mesmo peso visual. O subtítulo
+explica por quê:
+
+> Nenhuma ferramenta de segurança é honesta se só lista as próprias virtudes.
+
+O **FlowDiagram** é SVG inline usando as variáveis CSS do tema — legível no claro
+e no escuro sem duas versões. Em telas estreitas ele rola horizontalmente dentro
+do próprio contêiner, em vez de espremer os rótulos.
+
+A legenda fica **fora** do SVG, num `<figcaption>`:
+
+```tsx
+{/* A legenda fica FORA do SVG de propósito: dentro dele, ela sumiria junto
+    com o resto do desenho na rolagem horizontal do celular — que é
+    exatamente onde ela mais precisa ser lida. */}
+```
+
+Outro achado da revisão em tela real: dentro do SVG, a legenda era invisível no
+celular.
+
+---
+
+## Acessibilidade: o resumo
+
+| Recurso | Onde |
+|---|---|
+| Skip link | `App.tsx` |
+| `aria-live="polite"` no resultado | `ResultPanel.tsx` — leitores anunciam a senha nova |
+| `aria-busy` durante a derivação | `GeneratorCard.tsx` |
+| `role="alert"` nos erros | `GeneratorCard.tsx` |
+| `useId()` ligando rótulo e campo | `primitives.tsx` |
+| Alvos de toque ≥ 44 px | `primitives.tsx` |
+| Foco visível | `index.css` — `:focus-visible` com contorno de 2 px |
+| `prefers-reduced-motion` | `index.css` |
+| `<html lang>` acompanha o idioma | `I18nProvider.tsx` |
+
+Verificado em navegador real: sem erros de console, sem rolagem horizontal em
+390 px, e todos os controles alcançáveis por nome acessível.
+
+---
+
+| ← Anterior | Índice | Próximo → |
+|---|---|---|
+| [1 — Núcleo criptográfico](./01-nucleo-criptografico.md) | [Documentação](../README.md) | [3 — Idioma, tema e estado](./03-idioma-tema-estado.md) |
