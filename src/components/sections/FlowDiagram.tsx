@@ -172,11 +172,14 @@ export function FlowDiagram() {
             {d.password}
           </text>
 
-          <text x="8" y="278" className="fill-[var(--color-fg-subtle)] text-[11px]">
-            {d.caption}
-          </text>
         </svg>
       </div>
+      {/* A legenda fica FORA do SVG de propósito: dentro dele, ela sumiria junto
+          com o resto do desenho na rolagem horizontal do celular — que é
+          exatamente onde ela mais precisa ser lida. */}
+      <figcaption className="border-t border-border px-4 py-3 text-xs text-pretty text-fg-subtle sm:px-6">
+        {d.caption}
+      </figcaption>
     </figure>
   )
 }
