@@ -15,7 +15,9 @@ export function FlowDiagram() {
     <figure className="surface-card overflow-hidden">
       <div className="overflow-x-auto p-4 sm:p-6">
         <svg
-          viewBox="0 0 720 300"
+          // Altura justa ao conteúdo (as caixas terminam em y=240); a legenda
+          // saiu do SVG e deixaria uma faixa vazia se a viewBox continuasse 300.
+          viewBox="0 0 720 262"
           className="h-auto w-[680px] max-w-none sm:w-full"
           role="img"
           aria-label={d.title}
