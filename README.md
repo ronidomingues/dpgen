@@ -17,6 +17,22 @@ serviço + login + versão ├─> SHA-256 ─> salt ─> Argon2id ─> 128 byte
 
 ---
 
+## Documentação
+
+A pasta [`docs/`](docs/) explica o projeto inteiro, do "o que é um hash?" até a
+análise matemática do modelo criptográfico:
+
+- [**Ciclo de vida dos dados**](docs/ciclo-de-vida-dos-dados.md) — o que acontece
+  com cada dado que você digita, do teclado ao esquecimento
+- [**As bibliotecas**](docs/bibliotecas/) — Argon2id, SHA-256, HMAC e a
+  aritmética da renderização, cada uma do nível básico ao acadêmico
+- [**O código explicado**](docs/codigo/) — arquivo por arquivo, sem pressupor que
+  você programe
+- [**Manual de deploy**](docs/manual-deploy-github-pages-cross-repo.md) — como
+  publicar num repositório diferente do que guarda o código
+
+---
+
 ## Como usar
 
 1. Digite a **senha-mestra** — a única que você precisa decorar.
