@@ -23,7 +23,7 @@ const BUTTON_BASE =
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'accent-gradient text-on-accent shadow-card hover:brightness-110 hover:shadow-lift font-semibold',
+    'bg-accent text-on-accent shadow-card hover:shadow-glow hover:brightness-105 font-semibold',
   secondary:
     'bg-surface-2 text-fg border border-border hover:border-border-strong hover:bg-surface',
   ghost: 'text-fg-muted hover:text-fg hover:bg-surface-2',
@@ -106,7 +106,7 @@ export function Field({ label, hint, error, trailing, id, ...props }: FieldProps
       <div
         className={cx(
           'flex items-center gap-1 rounded-xl border bg-surface-2 pr-1.5 transition',
-          'focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25',
+          'focus-within:border-accent-fg focus-within:ring-2 focus-within:ring-accent-fg/25',
           error ? 'border-danger' : 'border-border',
         )}
       >
@@ -144,7 +144,7 @@ export function Chip({
       className={cx(
         'h-10 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition',
         selected
-          ? 'border-transparent accent-gradient text-on-accent shadow-card'
+          ? 'border-black/15 bg-accent text-on-accent shadow-card'
           : 'border-border bg-surface-2 text-fg-muted hover:border-border-strong hover:text-fg',
         className,
       )}
@@ -188,7 +188,7 @@ export function Switch({
         onClick={() => onChange(!checked)}
         className={cx(
           'relative mt-0.5 h-7 w-12 shrink-0 rounded-full border transition disabled:opacity-50',
-          checked ? 'accent-gradient border-transparent' : 'border-border-strong bg-surface-2',
+          checked ? 'bg-accent border-transparent' : 'border-border-strong bg-surface-2',
         )}
       >
         {/* Posições em px: com a borda de 1px, frações do Tailwind deixariam o

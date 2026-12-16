@@ -28,14 +28,14 @@ const STRENGTH_STYLES: Record<Strength, { bar: string; text: string; fill: numbe
   weak: { bar: 'bg-danger', text: 'text-danger', fill: 25 },
   fair: { bar: 'bg-warn', text: 'text-warn', fill: 50 },
   good: { bar: 'bg-ok', text: 'text-ok', fill: 75 },
-  excellent: { bar: 'accent-gradient', text: 'text-accent', fill: 100 },
+  excellent: { bar: 'bg-accent', text: 'text-accent-fg', fill: 100 },
 }
 
 /** Colorir por classe torna a leitura manual da senha muito menos penosa. */
 function classOf(char: string): string {
   if (/[0-9]/.test(char)) return 'text-accent-2'
   if (/[a-zA-Z]/.test(char)) return 'text-fg'
-  return 'text-accent'
+  return 'text-accent-fg'
 }
 
 export function ResultPanel({
@@ -61,7 +61,7 @@ export function ResultPanel({
     <section
       className={cx(
         'animate-rise rounded-2xl border p-4 transition',
-        stale ? 'border-warn/50 bg-warn/5' : 'border-accent/30 bg-accent-soft/40',
+        stale ? 'border-warn/50 bg-warn/5' : 'border-accent-fg/30 bg-accent-soft',
       )}
       aria-live="polite"
     >

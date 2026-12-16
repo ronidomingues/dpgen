@@ -2,7 +2,7 @@ import { useI18n } from '../../i18n/I18nProvider'
 import { useTheme } from '../../hooks/useTheme'
 import { LICENSE_URL, REFERENCE_URL, REPO_URL, SPEC_URL } from '../../config'
 import { IconButton, cx } from '../ui/primitives'
-import { GithubIcon, LockIcon, MoonIcon, SunIcon } from '../ui/icons'
+import { BrandMark, GithubIcon, MoonIcon, SunIcon } from '../ui/icons'
 
 export function TopBar() {
   const { t, locale, toggleLocale } = useI18n()
@@ -14,12 +14,11 @@ export function TopBar() {
     <header className="sticky top-0 z-30 border-b border-border bg-bg/95 supports-[backdrop-filter]:bg-bg/75 supports-[backdrop-filter]:backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-5xl items-center gap-2 px-4">
         <a href="#gerador" className="mr-auto flex min-w-0 items-center gap-2.5">
-          <span className="accent-gradient text-on-accent flex size-9 shrink-0 items-center justify-center rounded-xl shadow-card">
-            <LockIcon className="size-5" />
-          </span>
+          {/* Símbolo da marca: Λ sobre ▬▮ (prompt ativo). O cursor violeta pisca. */}
+          <BrandMark className="size-9 shrink-0" />
           <span className="min-w-0">
-            <span className="block truncate font-mono text-sm font-semibold text-fg">
-              {t.brand.name}
+            <span className="block truncate font-mono text-base font-extrabold tracking-tight text-fg">
+              dpgen<span className="cursor-blink ml-0.5 inline-block h-[0.9em] w-[0.5em] translate-y-[0.12em] rounded-[1px] bg-accent-2" aria-hidden="true" />
             </span>
             <span className="hidden truncate text-xs text-fg-subtle sm:block">
               {t.brand.tagline}
@@ -62,10 +61,10 @@ export function Hero() {
     <section className="pt-10 pb-8 sm:pt-16 sm:pb-12">
       <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface-2/70 px-3 py-1.5 text-xs font-medium text-fg-muted">
         <span className="size-1.5 rounded-full bg-ok" />
-        {t.hero.badge}
+        <span className="font-mono">{t.hero.badge}</span>
       </p>
-      <h1 className="text-4xl leading-[1.08] font-semibold tracking-tight text-balance text-fg sm:text-5xl lg:text-6xl">
-        {t.hero.titleLead} <span className="text-gradient">{t.hero.titleAccent}</span>{' '}
+      <h1 className="text-3xl leading-[1.12] font-extrabold tracking-tight text-balance text-fg sm:text-4xl lg:text-5xl">
+        {t.hero.titleLead} <span className="text-accent-fg">{t.hero.titleAccent}</span>{' '}
         {t.hero.titleTail}
       </h1>
       <p className="mt-4 max-w-2xl text-base leading-relaxed text-pretty text-fg-muted sm:text-lg">
@@ -75,7 +74,7 @@ export function Hero() {
       <dl className="mt-8 grid gap-3 sm:grid-cols-3">
         {t.hero.facts.map((fact) => (
           <div key={fact.value} className="surface-card p-4">
-            <dt className="text-gradient font-mono text-xl font-semibold">{fact.value}</dt>
+            <dt className="font-mono text-xl font-bold text-fg">{fact.value}</dt>
             <dd className="mt-1 text-xs leading-relaxed text-fg-muted">{fact.label}</dd>
           </div>
         ))}
@@ -105,7 +104,7 @@ export function Footer() {
               rel="noreferrer noopener"
               className={cx(
                 'text-sm text-fg-muted underline decoration-border underline-offset-4',
-                'transition hover:text-fg hover:decoration-accent',
+                'transition hover:text-fg hover:decoration-accent-fg',
               )}
             >
               {link.label}
@@ -117,7 +116,7 @@ export function Footer() {
         </p>
         <p className="flex items-center gap-2 font-mono text-xs text-fg-subtle">
           <span className="size-1.5 rounded-full bg-ok" />
-          {t.footer.offline} · {t.brand.expansion} · dpgen:v1
+          {t.footer.offline} · {t.brand.expansion} · dpgen:v1 · {t.footer.by}
         </p>
       </div>
     </footer>

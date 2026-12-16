@@ -134,3 +134,18 @@ export const SlidersIcon = (p: IconProps) => (
     <circle cx="9" cy="16" r="2" />
   </Icon>
 )
+
+/**
+ * Ícone do DPGen, na família visual da Andrada's Dev: tile void, cadeado lima
+ * com o arco aberto de propósito (nada fica trancado em lugar nenhum) e o
+ * cursor violeta da marca como buraco da fechadura. As cores são as da marca e
+ * NÃO mudam com o tema.
+ */
+export const BrandMark = (p: IconProps) => (
+  <svg viewBox="0 0 256 256" role="img" aria-label="DPGen" {...p}>
+    <rect x="4" y="4" width="248" height="248" rx="66" fill="#0D0D0F" />
+    <path d="M86 118 V92 a42 42 0 0 1 84 0" fill="none" stroke="#A3FF12" strokeWidth="24" />
+    <rect x="60" y="118" width="136" height="98" rx="14" fill="#A3FF12" />
+    <rect x="111" y="150" width="34" height="34" rx="5" fill="#7C5CFF" />
+  </svg>
+)

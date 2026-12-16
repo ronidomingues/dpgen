@@ -23,10 +23,6 @@ export function FlowDiagram() {
           aria-label={d.title}
         >
           <defs>
-            <linearGradient id="ard-flow-accent" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="var(--color-accent)" />
-              <stop offset="100%" stopColor="var(--color-accent-2)" />
-            </linearGradient>
             <marker
               id="ard-arrow"
               viewBox="0 0 10 10"
@@ -49,13 +45,13 @@ export function FlowDiagram() {
               height="72"
               rx="14"
               fill="var(--color-surface-2)"
-              stroke="var(--color-accent)"
+              stroke="var(--color-accent-fg)"
               strokeWidth="1.5"
             />
             <text x="24" y="58" className="fill-[var(--color-fg)] text-[15px] font-semibold">
               {d.master}
             </text>
-            <text x="24" y="80" className="fill-[var(--color-accent)] text-[12px]">
+            <text x="24" y="80" className="fill-[var(--color-accent-fg)] text-[12px]">
               {d.secret}
             </text>
 
@@ -105,7 +101,7 @@ export function FlowDiagram() {
           <path
             d="M204 66 H420 V150"
             fill="none"
-            stroke="var(--color-accent)"
+            stroke="var(--color-accent-fg)"
             strokeWidth="1.75"
             markerEnd="url(#ard-arrow)"
           />
@@ -122,7 +118,7 @@ export function FlowDiagram() {
             width="132"
             height="90"
             rx="14"
-            fill="url(#ard-flow-accent)"
+            fill="var(--color-accent-fg)"
             opacity="0.14"
           />
           <rect
@@ -132,7 +128,7 @@ export function FlowDiagram() {
             height="90"
             rx="14"
             fill="none"
-            stroke="url(#ard-flow-accent)"
+            stroke="var(--color-accent-fg)"
             strokeWidth="2"
           />
           <text x="470" y="186" textAnchor="middle" className="fill-[var(--color-fg)] text-[15px] font-semibold">

@@ -180,9 +180,9 @@ A área de transferência é sobrescrita após 30 segundos. Detalhes e limitaç�
 
 ```tsx
 function classOf(char: string): string {
-  if (/[0-9]/.test(char)) return 'text-accent-2'   // ciano
+  if (/[0-9]/.test(char)) return 'text-accent-2'   // violeta: dígitos
   if (/[a-zA-Z]/.test(char)) return 'text-fg'      // cor normal
-  return 'text-accent'                             // violeta: símbolos
+  return 'text-accent-fg'                          // lima (escuro) / violeta-deep (claro): símbolos
 }
 ```
 
@@ -345,3 +345,21 @@ Verificado em navegador real: sem erros de console, sem rolagem horizontal em
 | ← Anterior | Índice | Próximo → |
 |---|---|---|
 | [1 — Núcleo criptográfico](./01-nucleo-criptografico.md) | [Documentação](../README.md) | [3 — Idioma, tema e estado](./03-idioma-tema-estado.md) |
+
+
+## Identidade visual
+
+O visual segue a marca da Andrada's Dev (direção *Dev Moderno*): fundo void, lima
+`#A3FF12` como cor de ação, violeta `#7C5CFF` como secundária, JetBrains Mono nos
+títulos e Inter no texto. Tudo nasce dos tokens de `index.css`:
+
+| Token | Para quê |
+|---|---|
+| `--color-accent` | **Preenchimento** (botão principal, chip selecionado, barra). Sempre lima, com texto `--color-on-accent` (void) por cima |
+| `--color-accent-fg` | **Texto, foco e traço**. Lima no tema escuro; violeta-deep no claro, porque lima sobre fundo claro não passa em contraste |
+| `--color-accent-2` | Cor secundária (dígitos da senha, fim do fluxo). Violeta-soft no escuro, violeta-deep no claro |
+
+O escuro é o tema da marca; o claro segue a regra do manual (lima só como
+preenchimento). Não há gradientes: a marca os proíbe. O ícone (`BrandMark`,
+`public/icons/`) é um cadeado na paleta da marca, com o cursor violeta como
+fechadura, e não muda com o tema.

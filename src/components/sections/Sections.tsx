@@ -60,7 +60,7 @@ export function HowItWorks() {
       <ol className="mb-6 grid gap-4 sm:grid-cols-3">
         {t.how.steps.map((step, index) => (
           <li key={step.title} className="surface-card p-5">
-            <span className="accent-gradient text-on-accent mb-3 inline-flex size-8 items-center justify-center rounded-full text-sm font-bold">
+            <span className="border border-border-strong bg-surface-2 text-accent-fg mb-3 inline-flex size-8 items-center justify-center rounded-full font-mono text-sm font-bold">
               {index + 1}
             </span>
             <h3 className="text-base font-semibold text-fg">{step.title}</h3>
