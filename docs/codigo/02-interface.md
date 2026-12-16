@@ -363,3 +363,18 @@ O escuro é o tema da marca; o claro segue a regra do manual (lima só como
 preenchimento). Não há gradientes: a marca os proíbe. O ícone (`BrandMark`,
 `public/icons/`) é um cadeado na paleta da marca, com o cursor violeta como
 fechadura, e não muda com o tema.
+
+## Instalação como app (PWA)
+
+O manifest (`vite.config.ts`, plugin `VitePWA`) faz o app instalado se comportar
+como nativo no Android, no Windows e no Linux (Chrome e Edge):
+
+| Recurso | Efeito |
+|---|---|
+| `share_target` (GET) | "Compartilhar → DPGen" abre a página com `?title&text&url`. `src/share.ts` extrai só o **hostname** (sem `www.`, mantendo subdomínios) e `GeneratorCard` o põe no campo Serviço. A query é apagada da barra de endereços. Nada é derivado nem guardado |
+| `shortcuts` | Pressionar e segurar o ícone: senha padrão, especiais limitados e PIN. São links de receita (`#v=1&…`) sem serviço e sem segredo |
+| `handle_links: preferred` + `launch_handler` | Links do próprio app abrem na janela já instalada, em vez de uma aba (Chrome/Edge; outros navegadores ignoram) |
+| `orientation: any` | A janela no desktop não fica presa ao modo retrato |
+
+Limites: o iOS não captura links nem oferece o `share_target`, e nenhum PWA
+consegue ser provedor de preenchimento automático do sistema.

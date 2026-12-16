@@ -70,9 +70,38 @@ export default defineConfig({
         theme_color: '#0D0D0F',
         background_color: '#0D0D0F',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
         start_url: '.',
         scope: '.',
+        categories: ['security', 'utilities'],
+        // Links do próprio app (receitas) abrem na janela já instalada, em vez
+        // de numa aba do navegador (Chrome/Edge; o resto ignora).
+        handle_links: 'preferred',
+        launch_handler: { client_mode: 'navigate-existing' },
+        // "Compartilhar → DPGen": o nome do site chega no campo Serviço.
+        share_target: {
+          action: '.',
+          method: 'GET',
+          params: { title: 'title', text: 'text', url: 'url' },
+        },
+        // Pressionar e segurar o ícone: receitas prontas (sem serviço nem segredo).
+        shortcuts: [
+          {
+            name: 'Senha padrão',
+            url: './#v=1&n=16&f=1111&y=safe&x=0&c=1&k=balanced',
+            icons: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+          },
+          {
+            name: 'Especiais limitados (! # $ & ? @)',
+            url: './#v=1&n=16&f=1111&y=limited&x=0&c=1&k=balanced',
+            icons: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+          },
+          {
+            name: 'PIN numérico',
+            url: './#v=1&n=6&f=0010&y=safe&x=0&c=1&k=fast',
+            icons: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+          },
+        ],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
