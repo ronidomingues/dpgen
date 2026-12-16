@@ -8,10 +8,24 @@ export const pt = {
     tagline: 'senhas derivadas, não guardadas',
   },
 
+  install: {
+    title: 'Instale o DPGen no seu celular',
+    body: 'Abre com um toque, funciona offline e ocupa o espaço de um ícone. Sem loja, sem cadastro.',
+    action: 'Instalar app',
+    how: 'Como instalar',
+    later: 'Agora não',
+    navAction: 'Instalar',
+    android: 'Toque no menu ⋮ do navegador e escolha “Instalar app” (ou “Adicionar à tela inicial”).',
+    ios: 'Toque em Compartilhar (o quadrado com a seta) e escolha “Adicionar à Tela de Início”.',
+    other: 'Abra o menu do navegador e procure “Instalar” ou “Adicionar à tela inicial”.',
+  },
+
   topbar: {
     theme: 'Alternar tema',
     lang: 'Alternar idioma',
     source: 'Código-fonte no GitHub',
+    spec: 'Especificação',
+    menu: 'Mais links',
     skip: 'Pular para o gerador',
   },
 
@@ -332,6 +346,7 @@ export const pt = {
     disclaimer:
       'Ferramenta livre, fornecida como está, sem garantias. Revise o código antes de confiar suas contas a ela.',
     version: 'Versão',
+    role: 'Dono · Dev',
     by: 'por Andrada\'s Dev',
     offline: 'Funciona offline',
   },

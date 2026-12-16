@@ -1,6 +1,7 @@
 import { I18nProvider, useI18n } from './i18n/I18nProvider'
 import { Footer, Hero, TopBar } from './components/sections/Chrome'
 import { AboutDialog, useAbout } from './components/sections/About'
+import { InstallBanner } from './components/sections/InstallBanner'
 import { GeneratorCard } from './components/generator/GeneratorCard'
 
 function Page() {
@@ -19,10 +20,11 @@ function Page() {
 
       <div className="mx-auto w-full max-w-5xl px-4">
         <main>
+          <InstallBanner />
           <Hero />
           <GeneratorCard />
         </main>
-        <Footer onOpenAbout={about.show} />
+        <Footer />
       </div>
 
       <AboutDialog open={about.open} onClose={about.hide} />

@@ -393,10 +393,34 @@ componentes de `sections/Sections.tsx`.
 - Esc, o botão de fechar e o clique no fundo passam todos por `hide`.
 - A `<dialog>` nativa já dá foco preso e leitura correta por leitores de tela.
 
-## Rodapé
+## Barra de navegação e rodapé
 
-Logo oficial da Andrada's Dev (`public/brand/`, cópias dos SVGs horizontais do
-manual da marca, sem recolorir), links, a versão do app e "© 2026 Andrada's Dev".
-O `Footer` escolhe a variante `fundo-escuro` ou `fundo-claro` conforme o tema.
-A versão vem do `package.json` por `define` no `vite.config.ts`
-(`__APP_VERSION__`). A licença do repositório continua MIT.
+A **navbar** concentra os links: Sobre, Especificação, Licença MIT e o ícone do
+código-fonte. Em telas largas os links ficam na barra; abaixo de 768 px,
+Especificação e Licença vão para o menu "Mais" (`<details>`).
+
+O **rodapé** só identifica a autoria: logo oficial da Andrada's Dev
+(`public/brand/`, cópias dos SVGs horizontais do manual, sem recolorir; o
+`Footer` escolhe `fundo-escuro` ou `fundo-claro` conforme o tema), a assinatura
+do dono, a versão e "© 2026 Andrada's Dev". A assinatura segue o manual da marca:
+filete lima de 4 px à esquerda, nome em peso 700 e o cargo em mono maiúsculo com
+`letter-spacing` de 0,12em. A versão vem do `package.json` por `define` no
+`vite.config.ts` (`__APP_VERSION__`). A licença do repositório continua MIT.
+
+## Convite para instalar o app
+
+`hooks/useInstall.ts` guarda o evento `beforeinstallprompt` no escopo do módulo
+(ele pode disparar antes de o React montar) e detecta o sistema
+(`detectPlatform`, testada). `sections/InstallBanner.tsx` mostra o convite no topo
+**só no celular** (largura até 767 px ou ponteiro de toque) e só enquanto o app
+não está instalado (`display-mode: standalone`, `navigator.standalone`).
+
+| Situação | Botão do convite |
+|---|---|
+| Chrome/Edge com o diálogo nativo disponível | **Instalar app** abre o diálogo do sistema |
+| iOS (Safari), Firefox e demais | **Como instalar** mostra o passo a passo do sistema |
+
+A barra de navegação também ganha um botão **Instalar** quando o diálogo nativo
+está disponível. "Agora não" vale só até recarregar: **nada é gravado** (o app
+promete "0 bytes" no aparelho, e lembrar a dispensa exigiria `localStorage`), então
+o convite volta a cada visita. É a insistência desejada.

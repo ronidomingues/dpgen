@@ -1,12 +1,17 @@
+import { useRef } from 'react'
 import { useI18n } from '../../i18n/I18nProvider'
 import { useTheme } from '../../hooks/useTheme'
+import { useInstall } from '../../hooks/useInstall'
 import { LICENSE_URL, REPO_URL, SPEC_URL } from '../../config'
-import { IconButton, cx } from '../ui/primitives'
-import { BrandMark, GithubIcon, InfoIcon, MoonIcon, SunIcon } from '../ui/icons'
+import { IconButton } from '../ui/primitives'
+import { BrandMark, DownloadIcon, GithubIcon, InfoIcon, MenuIcon, MoonIcon, SunIcon } from '../ui/icons'
 
 export function TopBar({ onOpenAbout }: { onOpenAbout: () => void }) {
   const { t, locale, toggleLocale } = useI18n()
   const { theme, toggleTheme } = useTheme()
+  const install = useInstall()
+  const menuRef = useRef<HTMLDetailsElement>(null)
+  const closeMenu = () => menuRef.current?.removeAttribute('open')
 
   return (
     // Fundo quase opaco por padrão; só afina onde backdrop-filter existe de
@@ -26,6 +31,17 @@ export function TopBar({ onOpenAbout }: { onOpenAbout: () => void }) {
           </span>
         </a>
 
+        {install.showNavButton && (
+          <button
+            type="button"
+            onClick={() => void install.install()}
+            className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-accent px-3 text-sm font-semibold text-on-accent transition hover:brightness-105"
+          >
+            <DownloadIcon className="size-5" />
+            <span>{t.install.navAction}</span>
+          </button>
+        )}
+
         <button
           type="button"
           onClick={onOpenAbout}
@@ -35,6 +51,50 @@ export function TopBar({ onOpenAbout }: { onOpenAbout: () => void }) {
           <span className="hidden sm:inline">{t.about.open}</span>
           <span className="sr-only sm:hidden">{t.about.open}</span>
         </button>
+
+        {/* Telas largas: links direto na barra. Estreitas: menu "Mais". */}
+        <nav className="hidden items-center md:flex">
+          {[
+            { href: SPEC_URL, label: t.topbar.spec },
+            { href: LICENSE_URL, label: t.footer.license },
+          ].map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex h-11 items-center rounded-xl px-3 text-sm font-medium text-fg-muted transition hover:bg-surface-2 hover:text-fg"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+        <details ref={menuRef} className="relative md:hidden">
+          <summary
+            aria-label={t.topbar.menu}
+            title={t.topbar.menu}
+            className="inline-flex size-11 cursor-pointer list-none items-center justify-center rounded-xl text-fg-muted transition marker:content-none hover:bg-surface-2 hover:text-fg [&::-webkit-details-marker]:hidden"
+          >
+            <MenuIcon className="size-5" />
+          </summary>
+          <div className="absolute right-0 z-40 mt-2 flex w-56 flex-col rounded-xl border border-border bg-surface p-1 shadow-lift">
+            {[
+              { href: SPEC_URL, label: t.topbar.spec },
+              { href: LICENSE_URL, label: t.footer.license },
+            ].map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                target="_blank"
+                rel="noreferrer noopener"
+                onClick={closeMenu}
+                className="rounded-lg px-3 py-3 text-sm text-fg-muted transition hover:bg-surface-2 hover:text-fg"
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+        </details>
 
         <button
           type="button"
@@ -79,46 +139,33 @@ export function Hero() {
   )
 }
 
-export function Footer({ onOpenAbout }: { onOpenAbout: () => void }) {
+export function Footer() {
   const { t } = useI18n()
   const { theme } = useTheme()
-  const links = [
-    { href: SPEC_URL, label: t.footer.spec },
-    { href: REPO_URL, label: t.footer.code },
-    { href: LICENSE_URL, label: t.footer.license },
-  ]
-  const linkClass = cx(
-    'text-sm text-fg-muted underline decoration-border underline-offset-4',
-    'transition hover:text-fg hover:decoration-accent-fg',
-  )
   // Logo oficial, sem recolorir: versão para fundo escuro ou claro conforme o tema.
   const logo = `${import.meta.env.BASE_URL}brand/andradasdev-fundo-${theme === 'dark' ? 'escuro' : 'claro'}.svg`
 
   return (
     <footer className="mt-12 flex flex-col gap-5 border-t border-border py-8">
-      <img
-        src={logo}
-        alt="Andrada's Dev"
-        width={868}
-        height={260}
-        className="h-12 w-auto self-start"
-      />
-      <nav className="flex flex-wrap gap-x-5 gap-y-2">
-        <button type="button" onClick={onOpenAbout} className={linkClass}>
-          {t.about.open}
-        </button>
-        {links.map((link) => (
-          <a
-            key={link.href}
-            href={link.href}
-            target="_blank"
-            rel="noreferrer noopener"
-            className={linkClass}
-          >
-            {link.label}
-          </a>
-        ))}
-      </nav>
+      <div className="flex flex-col gap-3">
+        <img
+          src={logo}
+          alt="Andrada's Dev"
+          width={868}
+          height={260}
+          className="h-12 w-auto self-start"
+        />
+        {/* Assinatura do dono: filete lima de 4 px, nome em peso 700, cargo em
+            mono maiúsculo com espaçamento de 0,12em (manual da marca, seções 5 e 6). */}
+        <p className="border-l-4 border-accent pl-3">
+          <span className="block text-base leading-snug font-bold text-fg">
+            Ronivaldo D. Andrade
+          </span>
+          <span className="block font-mono text-[0.6875rem] font-medium tracking-[0.12em] text-fg-subtle uppercase">
+            {t.footer.role}
+          </span>
+        </p>
+      </div>
       <div className="flex flex-col gap-1 font-mono text-xs text-fg-subtle">
         <p>
           DPGen · {t.footer.version} {__APP_VERSION__} · dpgen:v1

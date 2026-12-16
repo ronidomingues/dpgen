@@ -10,10 +10,24 @@ export const en: Dictionary = {
     tagline: 'passwords derived, never stored',
   },
 
+  install: {
+    title: 'Install DPGen on your phone',
+    body: 'Opens with one tap, works offline and takes the room of an icon. No store, no sign-up.',
+    action: 'Install app',
+    how: 'How to install',
+    later: 'Not now',
+    navAction: 'Install',
+    android: 'Tap the browser menu ⋮ and choose “Install app” (or “Add to Home screen”).',
+    ios: 'Tap Share (the square with an arrow) and choose “Add to Home Screen”.',
+    other: 'Open the browser menu and look for “Install” or “Add to Home screen”.',
+  },
+
   topbar: {
     theme: 'Toggle theme',
     lang: 'Toggle language',
     source: 'Source code on GitHub',
+    spec: 'Specification',
+    menu: 'More links',
     skip: 'Skip to the generator',
   },
 
@@ -333,6 +347,7 @@ export const en: Dictionary = {
     disclaimer:
       'Free software, provided as is, without warranty. Review the code before trusting it with your accounts.',
     version: 'Version',
+    role: 'Owner · Dev',
     by: 'by Andrada\'s Dev',
     offline: 'Works offline',
   },
