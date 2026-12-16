@@ -12,6 +12,7 @@ import {
   DIGITS,
   LOWER,
   SYMBOLS_EXTENDED,
+  SYMBOLS_LIMITED,
   SYMBOLS_SAFE,
   UPPER,
   type Policy,
@@ -34,7 +35,12 @@ function strip(charset: string, excludeAmbiguous: boolean): string {
  */
 export function charsetsFor(policy: Policy): { full: string; required: string[] } {
   assertValidPolicy(policy)
-  const symbols = policy.symbolSet === 'extended' ? SYMBOLS_EXTENDED : SYMBOLS_SAFE
+  const symbols =
+    policy.symbolSet === 'extended'
+      ? SYMBOLS_EXTENDED
+      : policy.symbolSet === 'limited'
+        ? SYMBOLS_LIMITED
+        : SYMBOLS_SAFE
   const required: string[] = []
   if (policy.lower) required.push(strip(LOWER, policy.excludeAmbiguous))
   if (policy.upper) required.push(strip(UPPER, policy.excludeAmbiguous))

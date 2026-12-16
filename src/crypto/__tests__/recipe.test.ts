@@ -15,6 +15,11 @@ describe('receita', () => {
     expect(decodeRecipe(encodeRecipe(recipe))).toEqual(recipe)
   })
 
+  it('preserva o conjunto de símbolos limitado na ida e volta', () => {
+    const limited: Recipe = { ...recipe, policy: { ...recipe.policy, symbolSet: 'limited' } }
+    expect(decodeRecipe(encodeRecipe(limited))).toEqual(limited)
+  })
+
   it('nunca inclui a senha-mestra', () => {
     const encoded = encodeRecipe(recipe)
     expect(encoded).not.toContain('master')

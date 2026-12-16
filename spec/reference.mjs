@@ -36,6 +36,7 @@ const DIGITS = '0123456789'
 const SYMBOLS_SAFE = '!#$%&()*+,-./:;<=>?@[]^_{|}~'
 const SYMBOLS_EXTRA = '"\'`\\ '
 const SYMBOLS_EXTENDED = SYMBOLS_SAFE + SYMBOLS_EXTRA
+const SYMBOLS_LIMITED = '!#$&?@'
 const AMBIGUOUS = 'O0oIl1|'
 
 const COST_PROFILES = {
@@ -81,7 +82,12 @@ function strip(charset, excludeAmbiguous) {
 }
 
 function charsetsFor(policy) {
-  const symbols = policy.symbolSet === 'extended' ? SYMBOLS_EXTENDED : SYMBOLS_SAFE
+  const symbols =
+    policy.symbolSet === 'extended'
+      ? SYMBOLS_EXTENDED
+      : policy.symbolSet === 'limited'
+        ? SYMBOLS_LIMITED
+        : SYMBOLS_SAFE
   const required = []
   if (policy.lower) required.push(strip(LOWER, policy.excludeAmbiguous))
   if (policy.upper) required.push(strip(UPPER, policy.excludeAmbiguous))
@@ -188,6 +194,7 @@ function buildVectors() {
     { name: 'pin/digitos', master: 'p1n-master', service: 'cofre', login: '', counter: 1, preset: 'pin', cost: 'fast' },
     { name: 'lowercase/tv', master: 'p1n-master', service: 'netflix.com', login: 'casa', counter: 1, preset: 'lowercase', cost: 'fast' },
     { name: 'custom/64-estendido', master: 'x', service: 'maximo.example', login: 'u', counter: 9999, preset: 'long', cost: 'high', overrides: { length: 64, symbolSet: 'extended' } },
+    { name: 'custom/16-especiais-limitados', master: 'correct horse battery staple', service: 'site-restritivo.example', login: 'roni', counter: 1, preset: 'standard', cost: 'balanced', overrides: { symbolSet: 'limited' } },
     { name: 'custom/6-ambiguos-fora', master: 'x', service: 'minimo.example', login: 'u', counter: 1, preset: 'standard', cost: 'fast', overrides: { length: 6, excludeAmbiguous: true } },
   ]
 

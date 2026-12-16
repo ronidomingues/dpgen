@@ -110,8 +110,10 @@ export const en: Dictionary = {
 
     symbolSet: {
       label: 'Symbol set',
+      limited: 'Limited',
       safe: 'Safe',
       extended: 'Extended',
+      limitedHint: '! # $ & ? @ — only these six, for sites that accept few special characters',
       safeHint: '!#$%&()*+,-./:;<=>?@[]^_{|}~ — accepted by virtually every site',
       extendedHint: 'adds quotes, backtick, backslash and space — some sites reject these',
     },
@@ -333,6 +335,7 @@ export const en: Dictionary = {
     license: 'MIT license',
     disclaimer:
       'Free software, provided as is, without warranty. Review the code before trusting it with your accounts.',
+    by: 'by Andrada\'s Dev',
     offline: 'Works offline',
   },
 }

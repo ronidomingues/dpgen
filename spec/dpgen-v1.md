@@ -53,7 +53,7 @@ onde:
 - `length` — o comprimento em decimal, sem zeros à esquerda (ex.: `16`);
 - `flags` — quatro caracteres `0`/`1`, **nesta ordem**: minúsculas, maiúsculas,
   dígitos, símbolos (ex.: `1111`);
-- `symbolSet` — a string literal `safe` ou `extended`;
+- `symbolSet` — a string literal `safe`, `extended` ou `limited`;
 - `ambiguousFlag` — `1` se caracteres ambíguos são excluídos, senão `0`.
 
 Exemplo: a política padrão vira `16|1111|safe|0`.
@@ -85,7 +85,7 @@ lower             booleano
 upper             booleano
 digits            booleano
 symbols           booleano
-symbolSet         "safe" | "extended"
+symbolSet         "safe" | "extended" | "limited"
 excludeAmbiguous  booleano
 ```
 
@@ -98,6 +98,7 @@ DIGITS           0123456789
 SYMBOLS_SAFE     !#$%&()*+,-./:;<=>?@[]^_{|}~
 SYMBOLS_EXTRA    "'`\ .......... (aspas dupla, aspas simples, crase, barra invertida, espaço)
 SYMBOLS_EXTENDED SYMBOLS_SAFE ‖ SYMBOLS_EXTRA
+SYMBOLS_LIMITED  !#$&?@  (só 6 especiais, para sites muito restritivos)
 AMBIGUOUS        O0oIl1|
 ```
 

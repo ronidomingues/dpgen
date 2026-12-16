@@ -97,6 +97,12 @@ export function AdvancedOptions({
           </span>
           <div className="flex flex-wrap gap-2">
             <Chip
+              selected={policy.symbolSet === 'limited'}
+              onClick={() => patch({ symbolSet: 'limited' })}
+            >
+              {t.gen.symbolSet.limited}
+            </Chip>
+            <Chip
               selected={policy.symbolSet === 'safe'}
               onClick={() => patch({ symbolSet: 'safe' })}
             >
@@ -110,9 +116,11 @@ export function AdvancedOptions({
             </Chip>
           </div>
           <p className="mt-2 font-mono text-xs break-all text-fg-subtle">
-            {policy.symbolSet === 'safe'
-              ? t.gen.symbolSet.safeHint
-              : t.gen.symbolSet.extendedHint}
+            {policy.symbolSet === 'limited'
+              ? t.gen.symbolSet.limitedHint
+              : policy.symbolSet === 'safe'
+                ? t.gen.symbolSet.safeHint
+                : t.gen.symbolSet.extendedHint}
           </p>
         </div>
       )}

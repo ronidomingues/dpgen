@@ -31,10 +31,15 @@ export const UPPER  = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 export const DIGITS = '0123456789'
 export const SYMBOLS_SAFE = '!#$%&()*+,-./:;<=>?@[]^_{|}~'
 export const SYMBOLS_EXTRA = '"\'`\\ '
+export const SYMBOLS_LIMITED = '!#$&?@'
 export const AMBIGUOUS = 'O0oIl1|'
 ```
 
-**Por que dois conjuntos de símbolos.** O "seguro" (28 caracteres) evita aspas,
+**Por que três conjuntos de símbolos.** O "limitado" (`! # $ & ? @`, só seis) existe
+para sites que aceitam pouquíssimos especiais — antes era preciso gerar a senha e
+trocar um símbolo à mão. Ele é um valor **novo** de `symbolSet` (`limited`): como o
+rótulo da política entra no salt, nenhuma senha já gerada com `safe` ou `extended`
+muda. O "seguro" (28 caracteres) evita aspas,
 crase, barra invertida e espaço — os caracteres que formulários mal escritos
 rejeitam ou escapam de forma inconsistente. O "estendido" acrescenta esses cinco,
 para quem quer entropia máxima e sabe que o site aguenta.

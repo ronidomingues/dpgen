@@ -42,7 +42,14 @@ export const SYMBOLS_EXTENDED = SYMBOLS_SAFE + SYMBOLS_EXTRA
 /** Caracteres fáceis de confundir ao ler ou ditar uma senha. */
 export const AMBIGUOUS = 'O0oIl1|'
 
-export type SymbolSet = 'safe' | 'extended'
+/**
+ * Para sites que aceitam só um punhado de especiais (ex.: `@ # $ & ! ?`).
+ * É um valor NOVO de `symbolSet`: não altera nenhuma senha já gerada com
+ * `safe` ou `extended`, porque o rótulo da política entra no salt.
+ */
+export const SYMBOLS_LIMITED = '!#$&?@'
+
+export type SymbolSet = 'limited' | 'safe' | 'extended'
 
 export interface Policy {
   /** Número de caracteres da senha final. */

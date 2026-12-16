@@ -108,8 +108,10 @@ export const pt = {
 
     symbolSet: {
       label: 'Conjunto de símbolos',
+      limited: 'Limitado',
       safe: 'Seguro',
       extended: 'Estendido',
+      limitedHint: '! # $ & ? @ — só estes seis, para sites que aceitam poucos especiais',
       safeHint: '!#$%&()*+,-./:;<=>?@[]^_{|}~ — aceito por praticamente todo site',
       extendedHint: 'inclui aspas, crase, barra invertida e espaço — alguns sites rejeitam',
     },
@@ -332,6 +334,7 @@ export const pt = {
     license: 'Licença MIT',
     disclaimer:
       'Ferramenta livre, fornecida como está, sem garantias. Revise o código antes de confiar suas contas a ela.',
+    by: 'por Andrada\'s Dev',
     offline: 'Funciona offline',
   },
 }

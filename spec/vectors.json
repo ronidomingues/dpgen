@@ -163,6 +163,26 @@
       "expected": " ~6?2V1LX~-q1mIaQE0,2(=).q/2:paUkbmW?W#);>oIg|tp?eIP!ub<lq8d}cw "
     },
     {
+      "name": "custom/16-especiais-limitados",
+      "input": {
+        "master": "correct horse battery staple",
+        "service": "site-restritivo.example",
+        "login": "roni",
+        "counter": 1,
+        "policy": {
+          "length": 16,
+          "lower": true,
+          "upper": true,
+          "digits": true,
+          "symbols": true,
+          "symbolSet": "limited",
+          "excludeAmbiguous": false
+        },
+        "cost": "balanced"
+      },
+      "expected": "Av9bXDaEZQ?wbQy7"
+    },
+    {
       "name": "custom/6-ambiguos-fora",
       "input": {
         "master": "x",

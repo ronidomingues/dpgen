@@ -79,7 +79,9 @@ export function decodeRecipe(fragment: string): Recipe | null {
   if (params.get('v') !== '1') return null
 
   const flags = params.get('f') ?? '1111'
-  const symbolSet: SymbolSet = params.get('y') === 'extended' ? 'extended' : 'safe'
+  const symbolParam = params.get('y')
+  const symbolSet: SymbolSet =
+    symbolParam === 'extended' || symbolParam === 'limited' ? symbolParam : 'safe'
   const costParam = params.get('k') ?? ''
   const cost: CostProfileId =
     costParam in COST_PROFILES ? (costParam as CostProfileId) : DEFAULT_COST_PROFILE

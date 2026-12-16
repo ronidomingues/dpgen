@@ -15,6 +15,7 @@ import {
   PRESETS,
   PRESET_ORDER,
   SYMBOLS_EXTRA,
+  SYMBOLS_LIMITED,
   type Policy,
 } from '../spec'
 
@@ -50,6 +51,19 @@ describe('charsetsFor', () => {
       expect(safe).not.toContain(c)
       expect(extended).toContain(c)
     }
+  })
+
+  it('o conjunto limitado usa só os seis especiais e gera senhas conformes', () => {
+    const policy: Policy = { ...DEFAULT_POLICY, symbolSet: 'limited' }
+    const { required } = charsetsFor(policy)
+    expect(required[3]).toBe(SYMBOLS_LIMITED)
+    expect(SYMBOLS_LIMITED).toBe('!#$&?@')
+    const key = fakeKey(42)
+    const password = renderPassword(key, policy)
+    expect(satisfiesPolicy(password, policy)).toBe(true)
+    const specials = [...password].filter((c) => !/[A-Za-z0-9]/.test(c))
+    expect(specials.length).toBeGreaterThan(0)
+    for (const c of specials) expect(SYMBOLS_LIMITED).toContain(c)
   })
 
   it('recusa política sem nenhum conjunto habilitado', () => {
