@@ -1,10 +1,11 @@
 import { I18nProvider, useI18n } from './i18n/I18nProvider'
 import { Footer, Hero, TopBar } from './components/sections/Chrome'
-import { Faq, HowItWorks, Practice, Security } from './components/sections/Sections'
+import { AboutDialog, useAbout } from './components/sections/About'
 import { GeneratorCard } from './components/generator/GeneratorCard'
 
 function Page() {
   const { t } = useI18n()
+  const about = useAbout()
   return (
     <>
       <a
@@ -14,19 +15,17 @@ function Page() {
         {t.topbar.skip}
       </a>
 
-      <TopBar />
+      <TopBar onOpenAbout={about.show} />
 
       <div className="mx-auto w-full max-w-5xl px-4">
         <main>
           <Hero />
           <GeneratorCard />
-          <HowItWorks />
-          <Security />
-          <Practice />
-          <Faq />
         </main>
-        <Footer />
+        <Footer onOpenAbout={about.show} />
       </div>
+
+      <AboutDialog open={about.open} onClose={about.hide} />
     </>
   )
 }

@@ -17,20 +17,17 @@ export const en: Dictionary = {
     skip: 'Skip to the generator',
   },
 
+  about: {
+    open: 'About',
+    title: 'About DPGen',
+    close: 'Close',
+    nav: 'Sections',
+    tabs: ['How it works', 'Security', 'In practice', 'FAQ'],
+  },
+
   hero: {
-    badge: 'No vault · no server · no storage',
-    titleLead: 'The same password,',
-    titleAccent: 'every time',
-    titleTail: '— without ever storing it.',
-    subtitle:
-      'Your password is not saved anywhere: it is recomputed from your master password and the service name using Argon2id. Same inputs, same password, on any device.',
-    ctaPrimary: 'Generate my password',
-    ctaSecondary: 'How it works',
-    facts: [
-      { value: 'Argon2id', label: 'memory-hard derivation, 64 MiB per attempt' },
-      { value: '0 bytes', label: 'written to your device or to any server' },
-      { value: '100%', label: 'in the browser — works offline too' },
-    ],
+    title: 'The same password, every time.',
+    subtitle: 'Computed in your browser from your master password. Nothing is saved or sent.',
   },
 
   gen: {

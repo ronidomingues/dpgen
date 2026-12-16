@@ -4,50 +4,8 @@ import { cx } from '../ui/primitives'
 import { AlertIcon, ChevronDownIcon, ShieldIcon } from '../ui/icons'
 import { FlowDiagram } from './FlowDiagram'
 
-function SectionHeading({
-  id,
-  title,
-  subtitle,
-}: {
-  id: string
-  title: string
-  subtitle?: string
-}) {
-  return (
-    <header className="mb-6">
-      <h2
-        id={id}
-        className="text-2xl font-semibold tracking-tight text-balance text-fg sm:text-3xl"
-      >
-        {title}
-      </h2>
-      {subtitle && (
-        <p className="mt-2 max-w-2xl text-sm text-pretty text-fg-muted sm:text-base">
-          {subtitle}
-        </p>
-      )}
-    </header>
-  )
-}
-
-function Section({
-  id,
-  children,
-  className,
-}: {
-  id: string
-  children: ReactNode
-  className?: string
-}) {
-  return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-titulo`}
-      className={cx('scroll-mt-20 py-12 sm:py-16', className)}
-    >
-      {children}
-    </section>
-  )
+function Intro({ children }: { children: ReactNode }) {
+  return <p className="mb-5 max-w-2xl text-sm text-pretty text-fg-muted">{children}</p>
 }
 
 // ---------------------------------------------------------------------------
@@ -55,11 +13,11 @@ function Section({
 export function HowItWorks() {
   const { t } = useI18n()
   return (
-    <Section id="como-funciona">
-      <SectionHeading id="como-funciona-titulo" title={t.how.title} subtitle={t.how.subtitle} />
+    <div>
+      <Intro>{t.how.subtitle}</Intro>
       <ol className="mb-6 grid gap-4 sm:grid-cols-3">
         {t.how.steps.map((step, index) => (
-          <li key={step.title} className="surface-card p-5">
+          <li key={step.title} className="rounded-2xl border border-border bg-surface-2/50 p-5">
             <span className="border border-border-strong bg-surface-2 text-accent-fg mb-3 inline-flex size-8 items-center justify-center rounded-full font-mono text-sm font-bold">
               {index + 1}
             </span>
@@ -69,7 +27,7 @@ export function HowItWorks() {
         ))}
       </ol>
       <FlowDiagram />
-    </Section>
+    </div>
   )
 }
 
@@ -78,8 +36,8 @@ export function HowItWorks() {
 export function Security() {
   const { t } = useI18n()
   return (
-    <Section id="seguranca">
-      <SectionHeading id="seguranca-titulo" title={t.sec.title} subtitle={t.sec.subtitle} />
+    <div>
+      <Intro>{t.sec.subtitle}</Intro>
       <div className="grid gap-6 lg:grid-cols-2">
         <ThreatColumn
           tone="ok"
@@ -94,7 +52,7 @@ export function Security() {
           items={t.sec.limits}
         />
       </div>
-    </Section>
+    </div>
   )
 }
 
@@ -112,7 +70,7 @@ function ThreatColumn({
   const accent = tone === 'ok' ? 'text-ok' : 'text-warn'
   const edge = tone === 'ok' ? 'border-l-ok' : 'border-l-warn'
   return (
-    <div className="surface-card p-5 sm:p-6">
+    <div className="rounded-2xl border border-border bg-surface-2/50 p-5 sm:p-6">
       <h3 className={cx('mb-4 flex items-center gap-2 text-sm font-semibold', accent)}>
         {icon}
         {title}
@@ -134,21 +92,17 @@ function ThreatColumn({
 export function Practice() {
   const { t } = useI18n()
   return (
-    <Section id="na-pratica">
-      <SectionHeading
-        id="na-pratica-titulo"
-        title={t.compat.title}
-        subtitle={t.compat.subtitle}
-      />
+    <div>
+      <Intro>{t.compat.subtitle}</Intro>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {t.compat.tips.map((tip) => (
-          <li key={tip.title} className="surface-card p-5">
+          <li key={tip.title} className="rounded-2xl border border-border bg-surface-2/50 p-5">
             <h3 className="text-sm font-semibold text-fg">{tip.title}</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">{tip.body}</p>
           </li>
         ))}
       </ul>
-    </Section>
+    </div>
   )
 }
 
@@ -159,8 +113,7 @@ export function Faq() {
   const [open, setOpen] = useState<number | null>(0)
 
   return (
-    <Section id="faq">
-      <SectionHeading id="faq-titulo" title={t.faq.title} />
+    <div>
       <div className="surface-card divide-y divide-[var(--color-border)] overflow-hidden">
         {t.faq.items.map((item, index) => {
           const expanded = open === index
@@ -194,6 +147,6 @@ export function Faq() {
           )
         })}
       </div>
-    </Section>
+    </div>
   )
 }

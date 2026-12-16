@@ -1,10 +1,10 @@
 import { useI18n } from '../../i18n/I18nProvider'
 import { useTheme } from '../../hooks/useTheme'
-import { LICENSE_URL, REFERENCE_URL, REPO_URL, SPEC_URL } from '../../config'
+import { LICENSE_URL, REPO_URL, SPEC_URL } from '../../config'
 import { IconButton, cx } from '../ui/primitives'
-import { BrandMark, GithubIcon, MoonIcon, SunIcon } from '../ui/icons'
+import { BrandMark, GithubIcon, InfoIcon, MoonIcon, SunIcon } from '../ui/icons'
 
-export function TopBar() {
+export function TopBar({ onOpenAbout }: { onOpenAbout: () => void }) {
   const { t, locale, toggleLocale } = useI18n()
   const { theme, toggleTheme } = useTheme()
 
@@ -25,6 +25,16 @@ export function TopBar() {
             </span>
           </span>
         </a>
+
+        <button
+          type="button"
+          onClick={onOpenAbout}
+          className="inline-flex h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-medium text-fg-muted transition hover:bg-surface-2 hover:text-fg"
+        >
+          <InfoIcon className="size-5" />
+          <span className="hidden sm:inline">{t.about.open}</span>
+          <span className="sr-only sm:hidden">{t.about.open}</span>
+        </button>
 
         <button
           type="button"
@@ -58,67 +68,51 @@ export function TopBar() {
 export function Hero() {
   const { t } = useI18n()
   return (
-    <section className="pt-10 pb-8 sm:pt-16 sm:pb-12">
-      <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface-2/70 px-3 py-1.5 text-xs font-medium text-fg-muted">
-        <span className="size-1.5 rounded-full bg-ok" />
-        <span className="font-mono">{t.hero.badge}</span>
-      </p>
-      <h1 className="text-3xl leading-[1.12] font-extrabold tracking-tight text-balance text-fg sm:text-4xl lg:text-5xl">
-        {t.hero.titleLead} <span className="text-accent-fg">{t.hero.titleAccent}</span>{' '}
-        {t.hero.titleTail}
+    <section className="pt-8 pb-5 sm:pt-12 sm:pb-6">
+      <h1 className="text-2xl leading-tight font-extrabold tracking-tight text-balance text-fg sm:text-3xl">
+        {t.hero.title}
       </h1>
-      <p className="mt-4 max-w-2xl text-base leading-relaxed text-pretty text-fg-muted sm:text-lg">
+      <p className="mt-2 max-w-xl text-sm text-pretty text-fg-muted sm:text-base">
         {t.hero.subtitle}
       </p>
-
-      <dl className="mt-8 grid gap-3 sm:grid-cols-3">
-        {t.hero.facts.map((fact) => (
-          <div key={fact.value} className="surface-card p-4">
-            <dt className="font-mono text-xl font-bold text-fg">{fact.value}</dt>
-            <dd className="mt-1 text-xs leading-relaxed text-fg-muted">{fact.label}</dd>
-          </div>
-        ))}
-      </dl>
     </section>
   )
 }
 
-export function Footer() {
+export function Footer({ onOpenAbout }: { onOpenAbout: () => void }) {
   const { t } = useI18n()
   const links = [
     { href: SPEC_URL, label: t.footer.spec },
-    { href: REFERENCE_URL, label: t.footer.reference },
     { href: REPO_URL, label: t.footer.code },
     { href: LICENSE_URL, label: t.footer.license },
   ]
+  const linkClass = cx(
+    'text-sm text-fg-muted underline decoration-border underline-offset-4',
+    'transition hover:text-fg hover:decoration-accent-fg',
+  )
 
   return (
-    <footer className="border-t border-border py-10">
-      <div className="flex flex-col gap-4">
-        <nav className="flex flex-wrap gap-x-5 gap-y-2">
-          {links.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              target="_blank"
-              rel="noreferrer noopener"
-              className={cx(
-                'text-sm text-fg-muted underline decoration-border underline-offset-4',
-                'transition hover:text-fg hover:decoration-accent-fg',
-              )}
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-        <p className="max-w-3xl text-xs leading-relaxed text-fg-subtle">
-          {t.footer.disclaimer}
-        </p>
-        <p className="flex items-center gap-2 font-mono text-xs text-fg-subtle">
-          <span className="size-1.5 rounded-full bg-ok" />
-          {t.footer.offline} · {t.brand.expansion} · dpgen:v1 · {t.footer.by}
-        </p>
-      </div>
+    <footer className="mt-12 border-t border-border py-8">
+      <nav className="flex flex-wrap gap-x-5 gap-y-2">
+        <button type="button" onClick={onOpenAbout} className={linkClass}>
+          {t.about.open}
+        </button>
+        {links.map((link) => (
+          <a
+            key={link.href}
+            href={link.href}
+            target="_blank"
+            rel="noreferrer noopener"
+            className={linkClass}
+          >
+            {link.label}
+          </a>
+        ))}
+      </nav>
+      <p className="mt-4 flex items-center gap-2 font-mono text-xs text-fg-subtle">
+        <span className="size-1.5 rounded-full bg-ok" />
+        {t.footer.offline} · dpgen:v1 · {t.footer.by}
+      </p>
     </footer>
   )
 }

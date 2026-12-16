@@ -135,6 +135,20 @@ export const SlidersIcon = (p: IconProps) => (
   </Icon>
 )
 
+export const InfoIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5.5" />
+    <path d="M12 7.6v.01" />
+  </Icon>
+)
+
+export const CloseIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </Icon>
+)
+
 /**
  * Ícone do DPGen, na família visual da Andrada's Dev: tile void, cadeado lima
  * com o arco aberto de propósito (nada fica trancado em lugar nenhum) e o

@@ -154,6 +154,17 @@
    --------------------------------------------------------------------------- */
 
 @layer base {
+  /* Barras de rolagem e controles nativos seguem o tema ativo. */
+  :root {
+    color-scheme: light dark;
+  }
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
   * {
     border-color: var(--color-border);
   }
@@ -176,12 +187,12 @@
     background-image:
       radial-gradient(
         ellipse 900px 520px at 12% -160px,
-        color-mix(in oklab, #7c5cff 16%, transparent),
+        color-mix(in oklab, #7c5cff 9%, transparent),
         transparent
       ),
       radial-gradient(
         ellipse 700px 420px at 92% -80px,
-        color-mix(in oklab, #a3ff12 7%, transparent),
+        color-mix(in oklab, #a3ff12 3%, transparent),
         transparent
       );
     background-repeat: no-repeat;
@@ -231,7 +242,6 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
-  backdrop-filter: blur(12px);
 }
 
 /* Cursor do símbolo da marca: o bloco violeta que pisca no fim do prompt. */
@@ -272,6 +282,13 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 

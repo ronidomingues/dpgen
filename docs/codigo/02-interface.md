@@ -378,3 +378,17 @@ como nativo no Android, no Windows e no Linux (Chrome e Edge):
 
 Limites: o iOS não captura links nem oferece o `share_target`, e nenhum PWA
 consegue ser provedor de preenchimento automático do sistema.
+
+## Estrutura da página: gerador primeiro, explicação na janela "Sobre"
+
+A página abre com um cabeçalho de uma linha e o gerador. Todo o conteúdo
+explicativo (como funciona, segurança, uso na prática, perguntas) fica em
+`sections/About.tsx`, uma `<dialog>` nativa com quatro abas, que reaproveita os
+componentes de `sections/Sections.tsx`.
+
+- Abre pelo botão **Sobre** do cabeçalho e pelo link do rodapé.
+- `useAbout` sincroniza a janela com o histórico (`#sobre`): o botão Voltar do
+  Android fecha a janela em vez de sair do app, e o link `…/#sobre` já abre nela.
+  `#sobre` não é uma receita, então `decodeRecipe` o ignora.
+- Esc, o botão de fechar e o clique no fundo passam todos por `hide`.
+- A `<dialog>` nativa já dá foco preso e leitura correta por leitores de tela.

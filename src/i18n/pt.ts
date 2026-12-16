@@ -15,20 +15,17 @@ export const pt = {
     skip: 'Pular para o gerador',
   },
 
+  about: {
+    open: 'Sobre',
+    title: 'Sobre o DPGen',
+    close: 'Fechar',
+    nav: 'Seções',
+    tabs: ['Como funciona', 'Segurança', 'Na prática', 'Perguntas'],
+  },
+
   hero: {
-    badge: 'Sem cofre · sem servidor · sem armazenamento',
-    titleLead: 'A mesma senha,',
-    titleAccent: 'toda vez',
-    titleTail: '— sem nunca guardá-la.',
-    subtitle:
-      'Sua senha não é salva em lugar nenhum: ela é recalculada a partir da sua senha-mestra e do nome do serviço, usando Argon2id. Mesmas entradas, mesma senha, em qualquer aparelho.',
-    ctaPrimary: 'Gerar minha senha',
-    ctaSecondary: 'Como funciona',
-    facts: [
-      { value: 'Argon2id', label: 'derivação memory-hard, 64 MiB por tentativa' },
-      { value: '0 bytes', label: 'gravados no seu aparelho ou em qualquer servidor' },
-      { value: '100%', label: 'no navegador — funciona até offline' },
-    ],
+    title: 'A mesma senha, toda vez.',
+    subtitle: 'Calculada no seu navegador a partir da senha-mestra. Nada é salvo nem enviado.',
   },
 
   gen: {
