@@ -81,6 +81,7 @@ export function Hero() {
 
 export function Footer({ onOpenAbout }: { onOpenAbout: () => void }) {
   const { t } = useI18n()
+  const { theme } = useTheme()
   const links = [
     { href: SPEC_URL, label: t.footer.spec },
     { href: REPO_URL, label: t.footer.code },
@@ -90,9 +91,18 @@ export function Footer({ onOpenAbout }: { onOpenAbout: () => void }) {
     'text-sm text-fg-muted underline decoration-border underline-offset-4',
     'transition hover:text-fg hover:decoration-accent-fg',
   )
+  // Logo oficial, sem recolorir: versão para fundo escuro ou claro conforme o tema.
+  const logo = `${import.meta.env.BASE_URL}brand/andradasdev-fundo-${theme === 'dark' ? 'escuro' : 'claro'}.svg`
 
   return (
-    <footer className="mt-12 border-t border-border py-8">
+    <footer className="mt-12 flex flex-col gap-5 border-t border-border py-8">
+      <img
+        src={logo}
+        alt="Andrada's Dev"
+        width={868}
+        height={260}
+        className="h-12 w-auto self-start"
+      />
       <nav className="flex flex-wrap gap-x-5 gap-y-2">
         <button type="button" onClick={onOpenAbout} className={linkClass}>
           {t.about.open}
@@ -109,10 +119,16 @@ export function Footer({ onOpenAbout }: { onOpenAbout: () => void }) {
           </a>
         ))}
       </nav>
-      <p className="mt-4 flex items-center gap-2 font-mono text-xs text-fg-subtle">
-        <span className="size-1.5 rounded-full bg-ok" />
-        {t.footer.offline} · dpgen:v1 · {t.footer.by}
-      </p>
+      <div className="flex flex-col gap-1 font-mono text-xs text-fg-subtle">
+        <p>
+          DPGen · {t.footer.version} {__APP_VERSION__} · dpgen:v1
+        </p>
+        <p>© 2026 Andrada&apos;s Dev</p>
+        <p className="flex items-center gap-2">
+          <span className="size-1.5 rounded-full bg-ok" />
+          {t.footer.offline}
+        </p>
+      </div>
     </footer>
   )
 }

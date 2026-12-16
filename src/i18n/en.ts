@@ -332,6 +332,7 @@ export const en: Dictionary = {
     license: 'MIT license',
     disclaimer:
       'Free software, provided as is, without warranty. Review the code before trusting it with your accounts.',
+    version: 'Version',
     by: 'by Andrada\'s Dev',
     offline: 'Works offline',
   },

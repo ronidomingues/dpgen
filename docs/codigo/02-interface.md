@@ -392,3 +392,11 @@ componentes de `sections/Sections.tsx`.
   `#sobre` não é uma receita, então `decodeRecipe` o ignora.
 - Esc, o botão de fechar e o clique no fundo passam todos por `hide`.
 - A `<dialog>` nativa já dá foco preso e leitura correta por leitores de tela.
+
+## Rodapé
+
+Logo oficial da Andrada's Dev (`public/brand/`, cópias dos SVGs horizontais do
+manual da marca, sem recolorir), links, a versão do app e "© 2026 Andrada's Dev".
+O `Footer` escolhe a variante `fundo-escuro` ou `fundo-claro` conforme o tema.
+A versão vem do `package.json` por `define` no `vite.config.ts`
+(`__APP_VERSION__`). A licença do repositório continua MIT.

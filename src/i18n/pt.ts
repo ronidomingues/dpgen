@@ -331,6 +331,7 @@ export const pt = {
     license: 'Licença MIT',
     disclaimer:
       'Ferramenta livre, fornecida como está, sem garantias. Revise o código antes de confiar suas contas a ela.',
+    version: 'Versão',
     by: 'por Andrada\'s Dev',
     offline: 'Funciona offline',
   },
