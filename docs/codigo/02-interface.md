@@ -412,7 +412,7 @@ A **navbar** concentra os links: Sobre, Especificação, Licença MIT e o ícone
 código-fonte. Em telas largas os links ficam na barra; abaixo de 768 px,
 Especificação e Licença vão para o menu "Mais" (`<details>`).
 
-O **rodapé** só identifica a autoria: logo oficial da Andrada's Dev
+O **rodapé** (marca e assinatura à esquerda, versão/copyright/offline à direita e centrados na vertical, com o espaço livre no meio; empilhados no celular) só identifica a autoria: logo oficial da Andrada's Dev
 (`public/brand/`, cópias dos SVGs horizontais do manual, sem recolorir; o
 `Footer` escolhe `fundo-escuro` ou `fundo-claro` conforme o tema), a assinatura
 do dono, a versão e "© 2026 Andrada's Dev". A assinatura segue o manual da marca:

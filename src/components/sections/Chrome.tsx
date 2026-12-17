@@ -146,35 +146,41 @@ export function Footer() {
   const logo = `${import.meta.env.BASE_URL}brand/andradasdev-fundo-${theme === 'dark' ? 'escuro' : 'claro'}.svg`
 
   return (
-    <footer className="mt-12 flex flex-col gap-5 border-t border-border py-8">
-      <div className="flex flex-col gap-3">
-        <img
-          src={logo}
-          alt="Andrada's Dev"
-          width={868}
-          height={260}
-          className="h-12 w-auto self-start"
-        />
-        {/* Assinatura do dono: filete lima de 4 px, nome em peso 700, cargo em
-            mono maiúsculo com espaçamento de 0,12em (manual da marca, seções 5 e 6). */}
-        <p className="border-l-4 border-lime pl-3">
-          <span className="block text-sm leading-snug font-semibold text-fg-muted">
-            Ronivaldo D. Andrade
-          </span>
-          <span className="block font-mono text-[0.625rem] font-medium tracking-[0.12em] text-fg-subtle uppercase">
-            {t.footer.role}
-          </span>
-        </p>
-      </div>
-      <div className="flex flex-col gap-1 font-mono text-xs text-fg-subtle">
-        <p>
-          DPGen · {t.footer.version} {__APP_VERSION__} · dpgen:v2
-        </p>
-        <p>© 2026 Andrada&apos;s Dev</p>
-        <p className="flex items-center gap-2">
-          <span className="size-1.5 rounded-full bg-ok" />
-          {t.footer.offline}
-        </p>
+    <footer className="mt-10 border-t border-border pt-8 pb-6">
+      {/* Telas largas: marca à esquerda, dados técnicos à direita, centrados na
+          vertical e com o espaço livre no meio. Celular: um bloco sob o outro. */}
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3">
+          <img
+            src={logo}
+            alt="Andrada's Dev"
+            width={868}
+            height={260}
+            // O logo tem ~4 px de margem interna: o recuo alinha a borda dele ao filete da assinatura.
+            className="-ml-1 h-12 w-auto self-start"
+          />
+          {/* Assinatura do dono: filete lima de 4 px, nome discreto, cargo em
+              mono maiúsculo com espaçamento de 0,12em (manual da marca, seções 5 e 6). */}
+          <p className="border-l-4 border-lime pl-3">
+            <span className="block text-sm leading-snug font-semibold text-fg-muted">
+              Ronivaldo D. Andrade
+            </span>
+            <span className="block font-mono text-[0.625rem] font-medium tracking-[0.12em] text-fg-subtle uppercase">
+              {t.footer.role}
+            </span>
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-1 font-mono text-xs text-fg-subtle sm:items-end sm:text-right">
+          <p>
+            DPGen · {t.footer.version} {__APP_VERSION__} · dpgen:v2
+          </p>
+          <p>© 2026 Andrada&apos;s Dev</p>
+          <p className="flex items-center gap-2">
+            <span className="size-1.5 rounded-full bg-ok" />
+            {t.footer.offline}
+          </p>
+        </div>
       </div>
     </footer>
   )
