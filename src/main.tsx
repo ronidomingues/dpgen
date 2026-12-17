@@ -13,6 +13,10 @@ createRoot(container).render(
   </StrictMode>,
 )
 
+// A abertura (markup em index.html, animação em index.css) já some sozinha aos
+// 700 ms; aqui só a tiramos da árvore, depois que não há mais o que ver.
+window.setTimeout(() => document.getElementById('abertura')?.remove(), 800)
+
 // Cache offline: a página precisa funcionar em modo avião para que alguém possa
 // auditá-la, desconectar e continuar usando. `autoUpdate` cuida das versões.
 registerSW({ immediate: true })

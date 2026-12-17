@@ -373,3 +373,108 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Abertura de 700 ms (mesma linha do tempo do Cestou v2)
+   0–350 ms   as três barras sobem, uma após a outra (170 ms cada, 90 ms entre elas)
+   350–550 ms o nome e o crédito entram e o logo sobe um pouco
+   550–700 ms o conjunto encolhe a 70% e some
+   Camada por cima do app já montado: não segura toque (pointer-events: none) e
+   termina por tempo, nunca por evento do app. Sempre sobre #0A0A12, como o
+   splash do sistema do PWA. Com "reduzir movimento" ela nem aparece.
+   --------------------------------------------------------------------------- */
+
+.abertura {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a12;
+  pointer-events: none;
+  animation: ard-ab-fundo 150ms cubic-bezier(0.55, 0, 1, 0.45) 550ms both;
+}
+
+.abertura__grupo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: ard-ab-escala 150ms cubic-bezier(0.55, 0, 1, 0.45) 550ms both;
+}
+
+.abertura__logo {
+  display: block;
+  animation: ard-ab-sobe 200ms cubic-bezier(0.215, 0.61, 0.355, 1) 350ms backwards;
+}
+
+.abertura__barra {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ard-ab-barra 170ms cubic-bezier(0.215, 0.61, 0.355, 1) backwards;
+}
+.abertura__barra--1 { animation-delay: 0ms; }
+.abertura__barra--2 { animation-delay: 90ms; }
+.abertura__barra--3 { animation-delay: 180ms; }
+
+.abertura__nome {
+  margin-top: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ededf3;
+  animation: ard-ab-texto 200ms cubic-bezier(0.215, 0.61, 0.355, 1) 350ms backwards;
+}
+
+.abertura__cursor {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.85em;
+  margin-left: 0.12em;
+  border-radius: 2px;
+  background: #7c5cff;
+  transform: translateY(0.1em);
+}
+
+.abertura__credito {
+  position: absolute;
+  bottom: max(2.5rem, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #8f8fa2;
+  animation: ard-ab-texto 200ms cubic-bezier(0.215, 0.61, 0.355, 1) 350ms backwards;
+}
+
+@keyframes ard-ab-barra {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes ard-ab-sobe {
+  from { transform: translateY(1.1rem); }
+  to { transform: none; }
+}
+@keyframes ard-ab-texto {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ard-ab-escala {
+  from { transform: scale(1); }
+  to { transform: scale(0.7); }
+}
+/* Termina invisível e fora da árvore de desenho, mesmo sem JavaScript. */
+@keyframes ard-ab-fundo {
+  from { opacity: 1; visibility: visible; }
+  to { opacity: 0; visibility: hidden; }
+}
+
+/* Este arquivo vem depois da regra global de reduzir movimento (que zera as
+   durações): para a abertura, "reduzir" significa não aparecer. */
+@media (prefers-reduced-motion: reduce) {
+  .abertura {
+    display: none;
+  }
+}

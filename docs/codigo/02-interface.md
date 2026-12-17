@@ -437,3 +437,23 @@ A barra de navegação também ganha um botão **Instalar** quando o diálogo na
 está disponível. "Agora não" vale só até recarregar: **nada é gravado** (o app
 promete "0 bytes" no aparelho, e lembrar a dispensa exigiria `localStorage`), então
 o convite volta a cada visita. É a insistência desejada.
+
+## Abertura animada (700 ms)
+
+Mesma linha do tempo do Cestou v2: as três barras do cadeado sobem em sequência
+(0–350 ms), o nome "dpgen" e o crédito "por andrada's dev" entram (350–550 ms) e
+o conjunto encolhe a 70% e some (550–700 ms).
+
+- **Markup** em `index.html` (`#abertura`), só com atributos SVG: a CSP
+  (`style-src 'self'`) barra estilo inline. A **animação** está no fim de
+  `src/index.css` (classes `.abertura*`).
+- É CSS puro, então aparece no primeiro quadro, antes do JavaScript. Termina por
+  tempo (`ard-ab-fundo` deixa a camada invisível) e não segura toque
+  (`pointer-events: none`). `main.tsx` só a remove da árvore aos 800 ms.
+- Fica sempre sobre `#0A0A12`, a cor do splash do sistema do PWA (`background_color`
+  do manifest), para a emenda não aparecer. No Android o sistema mostra primeiro o
+  ícone estático e a nossa animação continua dali.
+- Com "reduzir movimento" ligado no sistema (`prefers-reduced-motion`), não aparece.
+- Roda a cada carregamento completo da página, na web e no PWA. Nada é gravado.
+- Para conferir um quadro, abra uma página de teste com o mesmo markup, pause com
+  `document.getAnimations()` e defina `currentTime` (o atraso já conta).

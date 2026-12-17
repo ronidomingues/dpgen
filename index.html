@@ -18,6 +18,15 @@
     <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
 
+    <!-- A abertura usa o wordmark em JetBrains Mono: pré-carrega para não piscar. -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="./fonts/jetbrains-mono-latin-wght-normal.woff2"
+    />
+
     <!-- Sem crawler de rede: a página não depende de nada externo, mas também
          não deve indexar receitas coladas no fragmento. -->
     <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -39,6 +48,36 @@
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
+    <!-- Abertura de 700 ms, a mesma do Cestou v2. Só markup e atributos: a CSP
+         bloqueia estilo inline, então toda a animação está em src/index.css.
+         Sem JavaScript ela some sozinha no fim da animação. -->
+    <div class="abertura" id="abertura" aria-hidden="true">
+      <div class="abertura__grupo">
+        <svg class="abertura__logo" viewBox="240 200 544 560" width="144" height="148">
+          <defs>
+            <linearGradient id="ab-g" gradientUnits="userSpaceOnUse" x1="290" y1="250" x2="734" y2="730">
+              <stop offset="0" stop-color="#7C5CFF" />
+              <stop offset="0.55" stop-color="#22D3EE" />
+              <stop offset="1" stop-color="#A3FF12" />
+            </linearGradient>
+          </defs>
+          <path d="M372 440 V372 A140 140 0 0 1 652 372 V374" fill="none" stroke="url(#ab-g)" stroke-width="54" stroke-linecap="round" stroke-linejoin="round" />
+          <rect x="290" y="460" width="444" height="270" rx="64" fill="none" stroke="url(#ab-g)" stroke-width="50" />
+          <rect class="abertura__barra abertura__barra--1" x="402" y="545" width="56" height="100" rx="16" fill="#7C5CFF" />
+          <rect class="abertura__barra abertura__barra--2" x="484" y="545" width="56" height="100" rx="16" fill="#22D3EE" />
+          <rect class="abertura__barra abertura__barra--3" x="566" y="545" width="56" height="100" rx="16" fill="#A3FF12" />
+        </svg>
+        <p class="abertura__nome">dpgen<span class="abertura__cursor"></span></p>
+      </div>
+      <p class="abertura__credito">
+        <svg viewBox="48 40 160 176" width="22" height="24" aria-hidden="true">
+          <path d="M128 40 L208 164 L174 164 L128 93 L82 164 L48 164 Z" fill="#A3FF12" />
+          <rect x="48" y="186" width="112" height="26" rx="4" fill="#A3FF12" />
+          <rect x="174" y="182" width="34" height="34" rx="5" fill="#7C5CFF" />
+        </svg>
+        por andrada&rsquo;s dev
+      </p>
+    </div>
     <div id="root"></div>
     <noscript>
       <div style="padding: 2rem; font-family: system-ui, sans-serif; line-height: 1.6">
