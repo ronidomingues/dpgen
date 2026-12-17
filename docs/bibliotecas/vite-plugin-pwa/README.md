@@ -202,3 +202,20 @@ gerado, estático, legível e auditável como qualquer outro arquivo do site.
 | ← Anterior | Índice | Próximo → |
 |---|---|---|
 | [Tailwind CSS](../tailwindcss/) | [Documentação](../../README.md) | [Mapa do código](../../codigo/) |
+
+## Vulnerabilidades do `glob` e do `minimatch` (2026-12-17)
+
+O `workbox-build` (usado pelo plugin para listar os arquivos do precache) depende do
+`glob@11` e do `minimatch@10`, que têm avisos de segurança (negação de serviço e
+desvio de `ignore`). O workbox ainda não publicou versão que os atualize e o
+`npm audit fix --force` só sugeria *rebaixar* o plugin. Por isso o `package.json`
+força versões corrigidas **só dentro do `workbox-build`**:
+
+```json
+"overrides": { "workbox-build": { "glob": "^15.0.5", "minimatch": "^11.0.13" } }
+```
+
+Conferido: o build gera os mesmos arquivos e o mesmo `index.html` e `manifest`; o
+`sw.js` tem o mesmo tamanho e as mesmas 25 entradas de precache (muda só a ordem da
+lista). Os dois pacotes só rodam no build, nunca no navegador. Reavalie e remova o
+`overrides` quando o `workbox-build` atualizar essas dependências.
