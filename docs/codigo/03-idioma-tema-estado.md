@@ -11,7 +11,7 @@ apenas enquanto a aba estiver aberta.
 
 ## `useDerivation` — o ciclo do worker
 
-**91 linhas · [ver arquivo](../../src/hooks/useDerivation.ts)**
+**133 linhas · [ver arquivo](../../src/hooks/useDerivation.ts)**
 
 Gerencia o Web Worker que executa o Argon2id.
 
@@ -84,7 +84,7 @@ apagamento disponível em JavaScript, e é por isso que "Limpar tudo" chama
 
 ## `useClipboard` — cópia com autodestruição
 
-**72 linhas · [ver arquivo](../../src/hooks/useClipboard.ts)**
+**83 linhas · [ver arquivo](../../src/hooks/useClipboard.ts)**
 
 O cabeçalho explica o problema:
 
@@ -128,16 +128,17 @@ e *garantir* importa quando o assunto é uma senha.
 
 ## `useTheme` — claro e escuro sem gravar nada
 
-**43 linhas · [ver arquivo](../../src/hooks/useTheme.ts)**
+**56 linhas · [ver arquivo](../../src/hooks/useTheme.ts)**
 
 ```ts
-useEffect(() => {
-  if (!overridden) {
-    document.documentElement.removeAttribute('data-theme')   // volta a seguir o sistema
-    return
-  }
-  document.documentElement.setAttribute('data-theme', theme)
-}, [theme, overridden])
+let state = { theme, overridden: false }          // estado DO MÓDULO, compartilhado
+function apply(next) {
+  state = next
+  if (next.overridden) document.documentElement.setAttribute('data-theme', next.theme)
+  else document.documentElement.removeAttribute('data-theme')   // volta a seguir o sistema
+  listeners.forEach((listener) => listener())
+}
+// useTheme() lê o estado com useSyncExternalStore: a barra e o rodapé veem a MESMA escolha
 ```
 
 O JavaScript **não decide** o tema inicial — quem decide é o CSS, com
@@ -239,7 +240,7 @@ recarregamento.
 | Serviço, login, versão, formato | `useState` | Não — a menos que estejam na URL |
 | Senha gerada | `useState` | **Não** |
 | Idioma | `useState` | Não — redetectado |
-| Tema | `useState` + atributo no `<html>` | Não — volta ao sistema |
+| Tema | estado de módulo (`useSyncExternalStore`) + atributo no `<html>` | Não — volta ao sistema |
 | Receita | fragmento da URL, se o usuário copiou o link | Sim, se ele usar o link |
 | Arquivos do site | cache do service worker | Sim — é o que permite usar offline |
 

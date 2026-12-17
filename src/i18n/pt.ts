@@ -306,7 +306,7 @@ export const pt = {
       },
       {
         title: 'Dependência de nós',
-        body: 'O algoritmo está documentado e tem implementação de referência em 200 linhas. Se este site sumir, suas senhas continuam recuperáveis.',
+        body: 'O algoritmo está documentado e tem implementação de referência em 350 linhas. Se este site sumir, suas senhas continuam recuperáveis.',
       },
     ],
     limitsTitle: 'Não protege você de',

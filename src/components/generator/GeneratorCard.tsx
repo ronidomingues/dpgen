@@ -55,7 +55,7 @@ export function GeneratorCard({
   /** "Limpar tudo": o aviso de força também deve sumir. */
   onCleared?: () => void
 }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { status, result, error, derive, fingerprint, reset } = useDerivation()
 
   const [master, setMaster] = useState('')
@@ -105,7 +105,10 @@ export function GeneratorCard({
       const recipe = decodeRecipe(hash)
       if (!recipe) {
         // Parece uma receita (#v=…) mas foi recusada: avisa, em vez de ignorar em silêncio.
-        if (/^#v=/.test(hash)) setLinkInvalid(true)
+        if (/^#v=/.test(hash)) {
+          setLinkInvalid(true)
+          setLinkReplaced(null) // o aviso antigo era de uma receita que já não vale
+        }
         return
       }
       setLinkInvalid(false)
@@ -119,7 +122,8 @@ export function GeneratorCard({
       setCounter(recipe.counter)
       setPolicy(recipe.policy)
       setCost(recipe.cost)
-      setAdvancedOpen(matchPreset(recipe.policy) === null)
+      // O custo também muda a senha e fica nas opções avançadas: se não for o padrão, elas abrem.
+      setAdvancedOpen(matchPreset(recipe.policy) === null || recipe.cost !== DEFAULT_COST_PROFILE)
       setFromLink(true)
       masterRef.current?.focus()
     }
@@ -348,7 +352,7 @@ export function GeneratorCard({
           />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-[auto_1fr] sm:items-start sm:gap-6">
+        <div className="grid gap-4 min-[1100px]:grid-cols-[auto_minmax(0,1fr)] sm:items-start sm:gap-6">
         {/* Versão */}
         <div className="flex flex-col gap-1.5">
           <label htmlFor="ard-counter" className="text-sm font-medium text-fg">
@@ -477,7 +481,9 @@ export function GeneratorCard({
               {t.gen.error.title}
             </p>
             <p className="mt-1 text-sm text-fg-muted">{t.gen.error[error.kind]}</p>
-            <p className="mt-1 font-mono text-xs break-all text-fg-subtle">{error.message}</p>
+            {(locale === 'pt' || error.kind === 'unknown') && (
+              <p className="mt-1 font-mono text-xs break-all text-fg-subtle">{error.message}</p>
+            )}
           </div>
         )}
 

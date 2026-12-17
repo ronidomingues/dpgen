@@ -96,6 +96,13 @@ malformado sendo trocado em silêncio. O `v2` prefixa o tamanho de cada campo e
 recusa texto malformado. O `v1` foi descartado por decisão do dono; senhas geradas
 por ele não são reproduzíveis. Detalhes em [`spec/dpgen-v2.md`](spec/dpgen-v2.md).
 
+### Serviços com letras Unicode muito novas
+
+A conversão de domínios internacionais em punycode usa o motor do navegador (e a referência, o do
+Node), e as tabelas de Unicode deles diferem para letras recém-atribuídas (medido: 154 de 129 mil
+casos, todos em code points muito novos). Serviços comuns, ASCII ou com acentos, não são afetados.
+Para o máximo de reprodutibilidade, digite um domínio com letras muito novas em punycode (`xn--…`).
+
 ## Entrega e cadeia de suprimentos
 
 O código vive em `ronidomingues/dpgen` e um workflow publica o `dist/` em

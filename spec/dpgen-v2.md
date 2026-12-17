@@ -246,9 +246,9 @@ obrigatórios ficariam sempre nas últimas posições.
 
 ### 6.1 Viés de módulo
 
-A entrada tem 1024 bits. O pior caso (`length = 64`, alfabeto estendido de 90
-caracteres) consome cerca de 450 bits. O desvio da distribuição uniforme fica na
-ordem de 2⁻⁵⁷⁰ — irrelevante em qualquer sentido prático.
+A entrada tem 1024 bits. O pior caso (`length = 64`, alfabeto estendido de 95
+caracteres) consome cerca de 420 bits. O desvio da distribuição uniforme fica na
+ordem de 2⁻⁵⁹⁰ — irrelevante em qualquer sentido prático.
 
 ### 6.2 Entropia exata e uniformidade
 
@@ -322,5 +322,5 @@ echo -n 'sua senha-mestra' | node spec/reference.mjs \
 ```
 
 Guarde uma cópia de `reference.mjs` junto das suas anotações de receita. São
-duzentas linhas de JavaScript — é a única dependência real do seu esquema de
+cerca de 350 linhas de JavaScript — é a única dependência real do seu esquema de
 senhas.

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/I18nProvider'
 import { glyphsFromBytes, type FingerprintGlyph } from '../../crypto/fingerprint'
 import { IconButton } from '../ui/primitives'
@@ -27,6 +27,9 @@ export function FingerprintCheck({
   const { t } = useI18n()
   const [glyphs, setGlyphs] = useState<FingerprintGlyph[] | null>(null)
   const [busy, setBusy] = useState(false)
+  // A mestra de AGORA: a marca só vale para o texto que foi conferido (achado A-1).
+  const currentMaster = useRef(master)
+  currentMaster.current = master
 
   useEffect(() => {
     onShownChange?.(glyphs !== null)
@@ -44,8 +47,11 @@ export function FingerprintCheck({
   async function check() {
     if (master.length === 0 || busy) return
     setBusy(true)
+    const requested = master
     try {
-      setGlyphs(glyphsFromBytes(await request(master)))
+      const bytes = await request(requested)
+      // Digitou durante o cálculo: a marca é de outro texto e não pode ser mostrada.
+      if (currentMaster.current === requested) setGlyphs(glyphsFromBytes(bytes))
     } catch {
       setGlyphs(null)
     } finally {

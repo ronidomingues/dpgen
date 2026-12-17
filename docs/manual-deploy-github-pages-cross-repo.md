@@ -16,7 +16,7 @@ Esse padrão serve para manter o código-fonte na sua conta pessoal enquanto o s
 oficial aparece sob o nome da organização.
 
 > **Se você só quer refazer o deploy do DPGen**, pule para a
-> [seção 9 (checklist)](#9-checklist-de-execução). As seções 1 a 8 explicam cada
+> [seção 14 (checklist)](#14-checklist-de-execução). As seções 1 a 13 explicam cada
 > passo em detalhe.
 
 ---
@@ -363,7 +363,7 @@ Settings → Pages
 | Campo | Valor |
 |---|---|
 | **Source** | `Deploy from a branch` |
-| **Branch** | `main` (o mesmo do `publish_branch`) |
+| **Branch** | `main` (o branch para onde o workflow faz push) |
 | **Folder** | `/ (root)` |
 
 Clique em **Save**.

@@ -18,6 +18,7 @@ const itens = [
   ['React DOM', 'react-dom', 'MIT'],
   ['scheduler', 'scheduler', 'MIT'],
   ['hash-wasm (Argon2id em WebAssembly)', 'hash-wasm', 'MIT'],
+  ['Workbox (service worker e registro)', 'workbox-window', 'MIT'],
 ]
 
 const partes = [

@@ -9,7 +9,7 @@ diretório inteiro tem 746. Nenhum deles sabe que existe uma tela.
 
 ## `spec.ts` — o contrato imutável
 
-**176 linhas · [ver arquivo](../../src/crypto/spec.ts)**
+**185 linhas · [ver arquivo](../../src/crypto/spec.ts)**
 
 Este arquivo é uma lista de constantes. É também o arquivo mais perigoso do
 projeto, e o cabeçalho dele avisa:
@@ -85,7 +85,7 @@ certo, ou mostrar "Personalizado".
 
 ## `salt.ts` — normalizar e montar o salt
 
-**104 linhas · [ver arquivo](../../src/crypto/salt.ts)**
+**183 linhas · [ver arquivo](../../src/crypto/salt.ts)**
 
 ### As duas normalizações, e por que são diferentes
 
@@ -164,7 +164,7 @@ sem saber que ela é irreprodutível.
 
 ## `derive.ts` — a orquestração
 
-**98 linhas · [ver arquivo](../../src/crypto/derive.ts)**
+**123 linhas · [ver arquivo](../../src/crypto/derive.ts)**
 
 É a função pública do núcleo:
 
@@ -217,7 +217,7 @@ depois.
 
 ## `render.ts` — bytes viram senha
 
-**125 linhas · [ver arquivo](../../src/crypto/render.ts)**
+**161 linhas · [ver arquivo](../../src/crypto/render.ts)**
 
 Três estágios: corpo da senha, caracteres obrigatórios, inserção em posições
 derivadas. O algoritmo completo e a matemática estão em
@@ -261,7 +261,7 @@ compartilhe.
 
 ## `recipe.ts` — a URL de parâmetros
 
-**106 linhas · [ver arquivo](../../src/crypto/recipe.ts)**
+**155 linhas · [ver arquivo](../../src/crypto/recipe.ts)**
 
 Como o DPGen não grava nada, o usuário teria que decorar comprimento, versão e
 conjunto de símbolos. A "receita" resolve isso codificando os parâmetros
@@ -291,13 +291,14 @@ it('nunca inclui a senha-mestra', () => {
 })
 ```
 
-**A leitura é defensiva.** `decodeRecipe` devolve `null` para qualquer coisa
-irreconhecível e limita valores fora de faixa em vez de estourar. Um fragmento
-corrompido — ou uma âncora comum como `#faq` — nunca pode derrubar a página:
+**A leitura é estrita.** `decodeRecipe` devolve `null` para qualquer coisa irreconhecível e
+**recusa a receita inteira** se um parâmetro presente for inválido (fora de faixa, com zeros à
+esquerda, repetido, com texto inválido): nada é "corrigido" em silêncio. Um fragmento corrompido,
+ou uma âncora comum como `#faq`, nunca derruba a página:
 
 ```ts
-const decoded = decodeRecipe('#v=1&s=x&n=999&c=-5&k=inexistente')
-// → length limitado a 64, counter a 1, cost volta a 'balanced'
+decodeRecipe('#v=1&s=x&n=999&c=-5&k=inexistente')   // → null (receita recusada)
+decodeRecipe('#v=1&s=x.com&n=16&c=3')               // → { service: 'x.com', counter: 3, … }
 ```
 
 E o aviso na interface é explícito: o link não carrega o segredo, mas **revela

@@ -100,7 +100,9 @@ apenas o que mudou.
 VitePWA({
   registerType: 'autoUpdate',
   workbox: {
-    globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
+    globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest,txt}'],
+  // só a raiz do app cai no index.html offline (o anti-clickjacking depende disso)
+  navigateFallbackAllowlist: [/^\/dpgen\/(index\.html)?(\?.*)?$/],
     maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
   },
   manifest: {
@@ -108,7 +110,7 @@ VitePWA({
     short_name: 'DPGen',
     id: base,
     lang: 'pt-BR',
-    theme_color: '#0B0F14',
+    theme_color: '#0A0A12',
     display: 'standalone',
     start_url: '.',
     scope: '.',
@@ -216,6 +218,6 @@ força versões corrigidas **só dentro do `workbox-build`**:
 ```
 
 Conferido: o build gera os mesmos arquivos e o mesmo `index.html` e `manifest`; o
-`sw.js` tem o mesmo tamanho e as mesmas 25 entradas de precache (muda só a ordem da
+`sw.js` tem o mesmo tamanho e as mesmas 26 entradas de precache (muda só a ordem da
 lista). Os dois pacotes só rodam no build, nunca no navegador. Reavalie e remova o
 `overrides` quando o `workbox-build` atualizar essas dependências.

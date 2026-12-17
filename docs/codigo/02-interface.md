@@ -13,16 +13,16 @@ derivação e exibem o resultado.
 ```tsx
 <I18nProvider>          {/* idioma disponível em qualquer componente */}
   <a href="#gerador">Pular para o gerador</a>   {/* atalho de teclado */}
-  <TopBar />
+  <TopBar />            {/* Força, Sobre, links, idioma, tema */}
   <main>
+    <InstallBanner />   {/* convite de instalação (só no celular) */}
     <Hero />
-    <GeneratorCard />   {/* a ferramenta, logo abaixo da dobra */}
-    <HowItWorks />
-    <Security />
-    <Practice />
-    <Faq />
+    <GeneratorCard />   {/* a ferramenta, logo abaixo do título */}
   </main>
   <Footer />
+  <StrengthToast />     {/* aviso "Sua senha é…" depois de gerar */}
+  <AboutDialog />       {/* "Sobre": como funciona, segurança, prática, perguntas */}
+  <StrengthDialog />    {/* "Força": o medidor de entropia */}
 </I18nProvider>
 ```
 
@@ -38,7 +38,7 @@ barra superior a cada carregamento.
 
 ## `GeneratorCard.tsx` — o formulário
 
-**368 linhas · [ver arquivo](../../src/components/generator/GeneratorCard.tsx)**
+**504 linhas · [ver arquivo](../../src/components/generator/GeneratorCard.tsx)**
 
 O maior arquivo do projeto, e o mais importante da interface.
 
@@ -154,7 +154,7 @@ recarregar, e o botão não teria cumprido o que promete.
 
 ## `ResultPanel.tsx` — a senha na tela
 
-**170 linhas · [ver arquivo](../../src/components/generator/ResultPanel.tsx)**
+**136 linhas · [ver arquivo](../../src/components/generator/ResultPanel.tsx)**
 
 ### Oculta por padrão
 
@@ -180,9 +180,9 @@ A área de transferência é sobrescrita após 30 segundos. Detalhes e limitaç�
 
 ```tsx
 function classOf(char: string): string {
-  if (/[0-9]/.test(char)) return 'text-accent-2'   // violeta: dígitos
+  if (/[0-9]/.test(char)) return 'text-accent-2'   // ciano: dígitos
   if (/[a-zA-Z]/.test(char)) return 'text-fg'      // cor normal
-  return 'text-accent-fg'                          // lima (escuro) / violeta-deep (claro): símbolos
+  return 'text-accent-fg'                          // violeta: símbolos
 }
 ```
 
@@ -223,7 +223,7 @@ localizar o botão pelo nome.
 
 ## `AdvancedOptions.tsx` — os controles finos
 
-**141 linhas · [ver arquivo](../../src/components/generator/AdvancedOptions.tsx)**
+**149 linhas · [ver arquivo](../../src/components/generator/AdvancedOptions.tsx)**
 
 Recolhido por padrão. Quem não precisa, não vê.
 
@@ -244,14 +244,17 @@ Sem alfabeto não há senha — melhor impedir o clique do que mostrar um erro d
 
 ## `Fingerprint.tsx` — os três símbolos
 
-**84 linhas · [ver arquivo](../../src/components/generator/Fingerprint.tsx)**
+**120 linhas · [ver arquivo](../../src/components/generator/Fingerprint.tsx)**
 
 ```tsx
-const timer = setTimeout(() => { masterFingerprint(master).then(setGlyphs) }, 180)
+const bytes = await request(requested)
+if (currentMaster.current === requested) setGlyphs(glyphsFromBytes(bytes))
 ```
 
-O atraso de 180 ms evita que as formas pisquem a cada tecla — a marca só cumpre
-sua função se for reconhecível de relance, e algo que pisca não é.
+A marca só é calculada **quando a pessoa toca no escudo** e só é mostrada se a mestra
+ainda for a mesma de quando o pedido saiu (digitar durante o cálculo descarta o
+resultado). Ela some sozinha em `FINGERPRINT_VISIBLE_MS` (10 s) e some na hora se a
+mestra mudar.
 
 ```tsx
 if (!glyphs) return null
@@ -273,14 +276,14 @@ justamente o que não deve ser dito em voz alta.
 
 ## `ui/primitives.tsx` — as peças reutilizáveis
 
-**249 linhas · [ver arquivo](../../src/components/ui/primitives.tsx)**
+**254 linhas · [ver arquivo](../../src/components/ui/primitives.tsx)**
 
 `Button`, `IconButton`, `Field`, `Chip`, `Switch`, `Disclosure`. Definir uma vez
 garante consistência visual e de acessibilidade em toda a página.
 
 Dois cuidados que se repetem:
 
-**Alvo de toque de 44 px.** É a recomendação da Apple e da WCAG para uso com o
+**Alvos principais de 44 px; fichas e interruptor menores (mínimo de 24 px, WCAG 2.5.8)
 dedo. `IconButton` tem `size-11` (44 px) mesmo com ícone de 20 px.
 
 **Rótulo obrigatório em botões de ícone.**
@@ -332,7 +335,7 @@ celular.
 | `aria-busy` durante a derivação | `GeneratorCard.tsx` |
 | `role="alert"` nos erros | `GeneratorCard.tsx` |
 | `useId()` ligando rótulo e campo | `primitives.tsx` |
-| Alvos de toque ≥ 44 px | `primitives.tsx` |
+| Alvos de toque: principais ≥ 44 px; fichas 40 px; mínimo 24 px | `primitives.tsx` |
 | Foco visível | `index.css` — `:focus-visible` com contorno de 2 px |
 | `prefers-reduced-motion` | `index.css` |
 | `<html lang>` acompanha o idioma | `I18nProvider.tsx` |
@@ -399,7 +402,7 @@ explicativo (como funciona, segurança, uso na prática, perguntas) fica em
 `sections/About.tsx`, uma `<dialog>` nativa com quatro abas, que reaproveita os
 componentes de `sections/Sections.tsx`.
 
-- Abre pelo botão **Sobre** do cabeçalho e pelo link do rodapé.
+- Abre pelo botão **Sobre** da barra (ou por `#sobre`).
 - `useAbout` sincroniza a janela com o histórico (`#sobre`): o botão Voltar do
   Android fecha a janela em vez de sair do app, e o link `…/#sobre` já abre nela.
   `#sobre` não é uma receita, então `decodeRecipe` o ignora.
@@ -484,7 +487,7 @@ do gerador**. Ele vive numa janela aberta pelo botão **Força** da navbar
 `hooks/useHashDialog.ts`; as duas janelas usam o `ui/Modal.tsx`).
 
 - **Aviso após gerar** (`StrengthToast`): quando uma senha é gerada aparece, por 8 s,
-  "Sua senha é **Forte** · 104 bits de entropia" com o botão **Ver detalhes**. Recebe só
+  "Sua senha é **Forte**" e, abaixo, "104 bits · a mestra também conta", com o botão **Ver detalhes** (o aviso pausa ao passar o mouse ou focar). Recebe só
   o formato usado (`describeStrength(policy)`), **nunca a senha**.
 - **Janela Força** (`StrengthDialog` → `generator/EntropyMeter.tsx`): calculada para o
   formato escolhido no gerador naquele momento (o `GeneratorCard` avisa o formato por

@@ -53,17 +53,17 @@ permite:
 
 | Arquivo | Linhas | O que faz |
 |---|---|---|
-| [`generator/GeneratorCard.tsx`](../../src/components/generator/GeneratorCard.tsx) | 498 | O formulário inteiro: o coração da interface |
+| [`generator/GeneratorCard.tsx`](../../src/components/generator/GeneratorCard.tsx) | 504 | O formulário inteiro: o coração da interface |
 | [`generator/ResultPanel.tsx`](../../src/components/generator/ResultPanel.tsx) | 136 | Mostra a senha, copia, gera o link da receita |
 | [`generator/EntropyMeter.tsx`](../../src/components/generator/EntropyMeter.tsx) | 197 | O medidor de entropia e o adendo "O que é entropia?" |
 | [`generator/AdvancedOptions.tsx`](../../src/components/generator/AdvancedOptions.tsx) | 149 | Comprimento, classes de caracteres, custo |
-| [`generator/Fingerprint.tsx`](../../src/components/generator/Fingerprint.tsx) | 114 | O escudo de conferência e os três símbolos |
+| [`generator/Fingerprint.tsx`](../../src/components/generator/Fingerprint.tsx) | 120 | O escudo de conferência e os três símbolos |
 | [`ui/primitives.tsx`](../../src/components/ui/primitives.tsx) | 254 | Botão, campo, chip, interruptor: as peças reutilizáveis |
 | [`ui/Modal.tsx`](../../src/components/ui/Modal.tsx) | 82 | A janela modal (`<dialog>`) usada por "Sobre" e "Força" |
 | [`ui/icons.tsx`](../../src/components/ui/icons.tsx) | 219 | Todos os ícones, como SVG inline |
 | [`sections/Chrome.tsx`](../../src/components/sections/Chrome.tsx) | 228 | Barra superior, hero e rodapé |
 | [`sections/About.tsx`](../../src/components/sections/About.tsx) | 90 | A janela "Sobre", com as quatro abas |
-| [`sections/Strength.tsx`](../../src/components/sections/Strength.tsx) | 142 | A janela "Força" e o aviso "Sua senha é…" |
+| [`sections/Strength.tsx`](../../src/components/sections/Strength.tsx) | 147 | A janela "Força" e o aviso "Sua senha é…" |
 | [`sections/InstallBanner.tsx`](../../src/components/sections/InstallBanner.tsx) | 55 | O convite para instalar o app (celular) |
 | [`sections/Sections.tsx`](../../src/components/sections/Sections.tsx) | 152 | Como funciona, Segurança, Na prática e FAQ (conteúdo do "Sobre") |
 | [`sections/FlowDiagram.tsx`](../../src/components/sections/FlowDiagram.tsx) | 188 | O diagrama do fluxo, em SVG |

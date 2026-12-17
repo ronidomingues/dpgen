@@ -89,6 +89,11 @@ export function StrengthToast({
   const { t } = useI18n()
   const [paused, setPaused] = useState(false)
 
+  // O aviso some sem disparar mouseleave/blur (ex.: "Ver detalhes"): sem isto a pausa ficava presa.
+  useEffect(() => {
+    if (!info) setPaused(false)
+  }, [info])
+
   useEffect(() => {
     if (!info || paused) return
     const timer = setTimeout(onClose, TOAST_MS)

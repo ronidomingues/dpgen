@@ -23,14 +23,19 @@ No DPGen são **40 perguntas**, e todas precisam acertar.
 
 ## 2. O que os testes cobrem
 
-Os testes ficam em quatro arquivos, cada um com uma responsabilidade:
+Os testes ficam em onze arquivos (101 testes), cada um com uma responsabilidade:
 
-| Arquivo | Testes | O que protege |
-|---|---|---|
-| [`vectors.test.ts`](../../../src/crypto/__tests__/vectors.test.ts) | 10 | **Reprodutibilidade**: o app produz exatamente as senhas dos vetores de referência |
-| [`render.test.ts`](../../../src/crypto/__tests__/render.test.ts) | ~12 | **Conformidade**: comprimento certo, alfabeto certo, ao menos um caractere de cada classe |
-| [`salt.test.ts`](../../../src/crypto/__tests__/salt.test.ts) | ~12 | **Normalização e injetividade**: campos diferentes nunca colidem |
-| [`recipe.test.ts`](../../../src/crypto/__tests__/recipe.test.ts) | 6 | **Privacidade do link**: a receita nunca carrega o segredo |
+| Arquivo | O que protege |
+|---|---|
+| [`vectors.test.ts`](../../../src/crypto/__tests__/vectors.test.ts) | **Reprodutibilidade**: o app produz exatamente as senhas dos 17 vetores de referência |
+| [`paridade.test.ts`](../../../src/crypto/__tests__/paridade.test.ts) | **Duas implementações, uma resposta**: fuzz diferencial app × referência, com erros simétricos |
+| [`render.test.ts`](../../../src/crypto/__tests__/render.test.ts) | **Conformidade**: comprimento certo, alfabeto certo, ao menos um caractere de cada classe, entropia exata |
+| [`salt.test.ts`](../../../src/crypto/__tests__/salt.test.ts) | **Normalização e injetividade**: campos diferentes nunca colidem; símbolos desligados não mudam o salt |
+| [`recipe.test.ts`](../../../src/crypto/__tests__/recipe.test.ts) | **Link**: a receita nunca carrega o segredo e valores inválidos recusam o link inteiro |
+| [`fingerprint.test.ts`](../../../src/crypto/__tests__/fingerprint.test.ts) | **Conferência da mestra**: derivada com Argon2id, sem oráculo barato |
+| [`strength.test.ts`](../../../src/crypto/__tests__/strength.test.ts) | **Força**: faixas, tempo de ataque, dicas |
+| [`classify.test.ts`](../../../src/crypto/__tests__/classify.test.ts) | **Erros**: falta de memória do WASM não vira "entrada inválida" |
+| [`manifest.test.ts`](../../../src/__tests__/manifest.test.ts), [`share.test.ts`](../../../src/__tests__/share.test.ts), [`useInstall.test.ts`](../../../src/hooks/__tests__/useInstall.test.ts) | **PWA**: atalhos, compartilhamento e detecção do sistema |
 
 ### 2.1 O teste mais importante
 
