@@ -102,8 +102,10 @@ O código vive em `ronidomingues/dpgen` e um workflow publica o `dist/` em
 mínima, o token de escrita no destino só é visto por um passo de `git push` (nenhuma
 action de terceiros o recebe), as dependências de produção são auditadas a cada
 deploy e a proveniência do `dist/` é atestada
-(`gh attestation verify <arquivo> --repo ronidomingues/dpgen`). O build é
-reprodutível: o mesmo commit gera os mesmos arquivos.
+(`gh attestation verify <arquivo> --repo ronidomingues/dpgen`, com um `gh`
+recente). O build é reprodutível: com `npm ci` e o Node do workflow, o mesmo commit
+gera o mesmo código e os mesmos mapas; só o nome com hash dos arquivos e um caminho
+virtual do PWA no `.map` variam com a profundidade do diretório do build.
 
 ## Relatando um problema
 
