@@ -4,7 +4,6 @@ import { useTheme } from '../../hooks/useTheme'
 import { useInstall } from '../../hooks/useInstall'
 import { LICENSE_URL, REPO_URL, SPEC_URL } from '../../config'
 import { ALGO_VERSION } from '../../crypto/spec'
-import { IconButton } from '../ui/primitives'
 import { BrandMark, DownloadIcon, GaugeIcon, GithubIcon, InfoIcon, MenuIcon, MoonIcon, SunIcon } from '../ui/icons'
 
 export function TopBar({
@@ -24,7 +23,7 @@ export function TopBar({
     // Fundo quase opaco por padrão; só afina onde backdrop-filter existe de
     // fato, senão o conteúdo da página atravessa a barra.
     <header className="sticky top-0 z-30 border-b border-border bg-bg/95 supports-[backdrop-filter]:bg-bg/75 supports-[backdrop-filter]:backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-5xl items-center gap-2 px-4">
+      <div className="mx-auto flex h-16 max-w-5xl items-center gap-0.5 px-4 sm:gap-2">
         <a href="#gerador" className="mr-auto flex min-w-0 items-center gap-2.5">
           {/* Símbolo da marca: Λ sobre ▬▮ (prompt ativo). O cursor violeta pisca. */}
           <BrandMark className="size-9 shrink-0" />
@@ -52,7 +51,7 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenStrength}
-          className="inline-flex h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-medium text-fg-muted transition hover:bg-surface-2 hover:text-fg"
+          className="inline-flex h-11 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-fg-muted transition hover:bg-surface-2 hover:text-fg sm:px-3"
         >
           <GaugeIcon className="size-5" />
           <span className="hidden sm:inline">{t.topbar.strength}</span>
@@ -62,7 +61,7 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenAbout}
-          className="inline-flex h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-medium text-fg-muted transition hover:bg-surface-2 hover:text-fg"
+          className="inline-flex h-11 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-fg-muted transition hover:bg-surface-2 hover:text-fg sm:px-3"
         >
           <InfoIcon className="size-5" />
           <span className="hidden sm:inline">{t.about.open}</span>
@@ -90,7 +89,7 @@ export function TopBar({
           <summary
             aria-label={t.topbar.menu}
             title={t.topbar.menu}
-            className="inline-flex size-11 cursor-pointer list-none items-center justify-center rounded-xl text-fg-muted transition marker:content-none hover:bg-surface-2 hover:text-fg [&::-webkit-details-marker]:hidden"
+            className="inline-flex size-10 cursor-pointer list-none items-center justify-center sm:size-11 rounded-xl text-fg-muted transition marker:content-none hover:bg-surface-2 hover:text-fg [&::-webkit-details-marker]:hidden"
           >
             <MenuIcon className="size-5" />
           </summary>
@@ -133,14 +132,20 @@ export function TopBar({
           onClick={toggleLocale}
           aria-label={t.topbar.lang}
           title={t.topbar.lang}
-          className="h-11 rounded-xl px-3 font-mono text-xs font-semibold text-fg-muted uppercase transition hover:bg-surface-2 hover:text-fg"
+          className="h-11 rounded-xl px-2 font-mono text-xs font-semibold text-fg-muted uppercase transition hover:bg-surface-2 hover:text-fg sm:px-3"
         >
           {locale === 'pt' ? 'PT' : 'EN'}
         </button>
 
-        <IconButton label={t.topbar.theme} onClick={toggleTheme}>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={t.topbar.theme}
+          title={t.topbar.theme}
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-fg-muted transition hover:bg-surface-2 hover:text-fg active:scale-95 sm:size-11"
+        >
           {theme === 'dark' ? <SunIcon className="size-5" /> : <MoonIcon className="size-5" />}
-        </IconButton>
+        </button>
 
         <a
           href={REPO_URL}
@@ -178,23 +183,24 @@ export function Footer() {
   const logo = `${import.meta.env.BASE_URL}brand/andradasdev-fundo-${theme === 'dark' ? 'escuro' : 'claro'}.svg`
 
   return (
-    <footer className="mt-10 border-t border-border pt-8 pb-6">
-      {/* Telas largas: marca à esquerda, dados técnicos à direita, centrados na
-          vertical e com o espaço livre no meio. Celular: um bloco sob o outro. */}
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-3">
+    <footer className="mt-10 border-t border-border pt-6 pb-5 sm:pt-8 sm:pb-6">
+      {/* Sempre lado a lado: marca à esquerda, dados técnicos à direita, centrados
+          na vertical e com o espaço livre no meio. No celular os tamanhos encolhem
+          (logo, nome e dados) para os dois blocos caberem na mesma linha. */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-2 sm:gap-3">
           <img
             src={logo}
             alt="Andrada's Dev"
             width={868}
             height={260}
             // O logo tem ~4 px de margem interna: o recuo alinha a borda dele ao filete da assinatura.
-            className="-ml-1 h-12 w-auto self-start"
+            className="-ml-0.5 h-9 w-auto self-start sm:-ml-1 sm:h-12"
           />
           {/* Assinatura do dono: filete lima de 4 px, nome discreto, cargo em
               mono maiúsculo com espaçamento de 0,12em (manual da marca, seções 5 e 6). */}
-          <p className="border-l-4 border-lime pl-3">
-            <span className="block text-sm leading-snug font-semibold text-fg-muted">
+          <p className="border-l-4 border-lime pl-2.5 sm:pl-3">
+            <span className="block text-xs leading-snug font-semibold text-fg-muted sm:text-sm">
               Ronivaldo D. Andrade
             </span>
             <span className="block font-mono text-[0.625rem] font-medium tracking-[0.12em] text-fg-subtle uppercase">
@@ -203,7 +209,7 @@ export function Footer() {
           </p>
         </div>
 
-        <div className="flex flex-col gap-1 font-mono text-xs text-fg-subtle sm:items-end sm:text-right">
+        <div className="flex shrink-0 flex-col items-end gap-0.5 text-right font-mono text-[0.625rem] leading-snug text-fg-subtle sm:gap-1 sm:text-xs">
           <p>
             DPGen · {t.footer.version} {__APP_VERSION__}
           </p>
