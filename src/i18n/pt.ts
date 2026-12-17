@@ -20,6 +20,11 @@ export const pt = {
     other: 'Abra o menu do navegador e procure “Instalar” ou “Adicionar à tela inicial”.',
   },
 
+  meta: {
+    title: 'DPGen — gerador determinístico de senhas',
+    description: 'DPGen (Deterministic Password Generator) gera a mesma senha forte a partir das mesmas entradas, usando Argon2id no seu navegador. Sem cofre, sem servidor, sem armazenamento.',
+  },
+
   topbar: {
     theme: 'Alternar tema',
     lang: 'Alternar idioma',
@@ -34,6 +39,7 @@ export const pt = {
     open: 'Sobre',
     title: 'Sobre o DPGen',
     close: 'Fechar',
+    licenses: 'Avisos de licença de terceiros (fontes, React, hash-wasm)',
     nav: 'Seções',
     tabs: ['Como funciona', 'Segurança', 'Na prática', 'Perguntas'],
   },
@@ -50,7 +56,7 @@ export const pt = {
 
     master: {
       label: 'Senha-mestra',
-      placeholder: 'a única senha que você precisa decorar',
+      placeholder: 'a única que você decora',
       hint: 'Escolha algo longo e único. Se ela vazar, todas as senhas derivadas vazam junto.',
       show: 'Mostrar senha-mestra',
       hide: 'Ocultar senha-mestra',
@@ -69,21 +75,21 @@ export const pt = {
       crack: {
         lead: 'Tempo médio para um atacante acertar:',
         instant: 'menos de 1 segundo',
-        seconds: (n: string) => `${n} segundos`,
-        minutes: (n: string) => `${n} minutos`,
-        hours: (n: string) => `${n} horas`,
-        days: (n: string) => `${n} dias`,
-        years: (n: string) => `${n} anos`,
+        seconds: (n: string) => (n === '1' ? `1 segundo` : `${n} segundos`),
+        minutes: (n: string) => (n === '1' ? `1 minuto` : `${n} minutos`),
+        hours: (n: string) => (n === '1' ? `1 hora` : `${n} horas`),
+        days: (n: string) => (n === '1' ? `1 dia` : `${n} dias`),
+        years: (n: string) => (n === '1' ? `1 ano` : `${n} anos`),
         universe: 'mais que a idade do universo',
         assumption: 'a 1 trilhão de tentativas por segundo',
       },
       quantum: (bits: string) =>
-        `Contra um atacante quântico ideal (algoritmo de Grover): cerca de ${bits} bits. Na prática, muito menos grave; veja a explicação abaixo.`,
+        `Contra um computador quântico ideal (Grover): cerca de ${bits} bits. Cenário ainda fora de alcance; veja abaixo.`,
       tip: (length: number, level: string) =>
         `Para chegar a “${level}”, use pelo menos ${length} caracteres.`,
       tipImpossible: 'Mesmo no comprimento máximo, este formato não chega a “Forte”. Habilite mais tipos de caracteres.',
       dialogNote: 'Calculado para o formato escolhido no gerador: mude o formato e a força muda.',
-      toast: { lead: 'Sua senha é', details: 'Ver detalhes', close: 'Fechar aviso' },
+      toast: { note: 'a mestra também conta', lead: 'Sua senha é', details: 'Ver detalhes', close: 'Fechar aviso' },
       whatIs: 'O que é entropia?',
       explain: {
         intro:
@@ -109,12 +115,17 @@ export const pt = {
       },
     },
 
+    linkInvalid: 'Este link de receita é inválido e foi ignorado. Peça um link novo a quem o enviou.',
+
+    linkReplaced: (service: string) =>
+      `Um link alterou o serviço para “${service}” e o formato. Confira os campos antes de gerar.`,
+
     linkWarning: 'Estas configurações vieram de um link e geram uma senha mais fraca que a padrão (curta ou com o perfil Rápido). Confira antes de usá-la numa conta importante.',
 
     fingerprint: {
       label: 'Impressão digital',
       check: 'Conferir a senha-mestra',
-      hint: 'O escudo mostra, por 10 segundos, três símbolos que dependem só da sua senha-mestra. Memorize-os: se mudarem, você digitou errado.',
+      hint: 'O escudo confere se você digitou a mestra certa.',
       privacy: 'Não fotografe nem compartilhe esta marca.',
     },
 
@@ -150,7 +161,7 @@ export const pt = {
       descriptions: {
         compat: '12 caracteres, sem símbolos — para sites exigentes',
         standard: '16 caracteres com símbolos — bom para quase tudo',
-        long: '32 caracteres — máxima resistência',
+        long: '32 caracteres — para o que não pode vazar',
         pin: '6 dígitos — cadeados, cartões, telas de bloqueio',
         lowercase: '20 letras minúsculas — fácil de digitar na TV',
       },
@@ -387,7 +398,7 @@ export const pt = {
       },
       {
         q: 'Para que serve o escudo ao lado da senha-mestra?',
-        a: 'Ele confere a sua mestra. Se você digitar errado, o DPGen não avisa: gera, em silêncio, outra senha, e você só descobre no login. Ao tocar no escudo, aparecem por 10 segundos três símbolos derivados só da sua mestra; se forem os de sempre, você digitou certo. Eles só aparecem quando você pede, custam o mesmo que testar uma senha de verdade e expõem 24 bits da mestra completa — por isso não devem ser fotografados nem compartilhados.',
+        a: 'Ele confere a sua mestra. Se você digitar errado, o DPGen não avisa: gera, em silêncio, outra senha, e você só descobre no login. Ao tocar no escudo, aparecem por 10 segundos três símbolos derivados só da sua mestra; se forem os de sempre, você digitou certo. Eles só aparecem quando você pede, custam o mesmo que testar um palpite de senha no perfil padrão e expõem 24 bits da mestra completa — por isso não devem ser fotografados nem compartilhados.',
       },
       {
         q: 'O DPGen resiste a computadores quânticos?',
@@ -403,7 +414,7 @@ export const pt = {
     license: 'Licença MIT',
     disclaimer:
       'Ferramenta livre, fornecida como está, sem garantias. Revise o código antes de confiar suas contas a ela.',
-    version: 'Versão',
+    version: 'App',
     algorithm: 'Algoritmo',
     role: 'Dev',
     by: 'por Andrada\'s Dev',

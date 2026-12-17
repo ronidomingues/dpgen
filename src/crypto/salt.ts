@@ -1,5 +1,5 @@
 /**
- * Construção do salt do DPGen (`dpgen:v1`).
+ * Construção do salt do DPGen (`dpgen:v2`).
  *
  * O salt é público: ele só combina serviço, login, contador e política. O único
  * segredo do sistema é a senha-mestra, que entra como *password* do Argon2id.
@@ -64,10 +64,16 @@ export function normalizeField(value: string): string {
  * Textos com espaço, barra ou outros separadores de URL ficam como estão.
  */
 export function normalizeService(value: string): string {
-  let host = normalizeField(value).replace(/\.+$/, '')
-  if (/[^\x00-\x7f]/.test(host) && /^[^\s/@:?#\\]+$/.test(host) && host.includes('.')) {
+  // Pontos finais ideográficos (U+3002, U+FF61) valem como ponto num domínio (UTS 46).
+  let host = normalizeField(value).replace(/[\u3002\uff61]/g, '.').replace(/\.+$/, '')
+  // `%` ficaria de fora: o analisador de host decodificaria `%41` e juntaria entradas diferentes.
+  if (
+    /[^\x00-\x7f]/.test(host) &&
+    /^[^\s/@:?#\\%]+$/.test(host) &&
+    host.includes('.')
+  ) {
     try {
-      host = new URL(`https://${host}`).hostname
+      host = new URL(`https://${host}`).hostname.replace(/\.+$/, '')
     } catch {
       // Não é um domínio válido: mantém o texto normalizado.
     }
@@ -81,13 +87,16 @@ export function normalizeService(value: string): string {
  * variantes anteriores da mesma conta.
  */
 export function policyTag(policy: Policy): string {
+  // Com símbolos desligados o conjunto de símbolos não muda o alfabeto, então NÃO pode
+  // mudar o salt: senão a mesma configuração visível geraria senhas diferentes
+  // (achado R-01 da re-auditoria).
   const flags = [policy.lower, policy.upper, policy.digits, policy.symbols]
     .map((on) => (on ? '1' : '0'))
     .join('')
   return [
     String(policy.length),
     flags,
-    policy.symbolSet,
+    policy.symbols ? policy.symbolSet : 'safe',
     policy.excludeAmbiguous ? '1' : '0',
   ].join('|')
 }
@@ -109,6 +118,9 @@ export function assertValidPolicy(policy: Policy): void {
     throw new RangeError(
       `comprimento inválido: precisa ser um inteiro entre ${MIN_LENGTH} e ${MAX_LENGTH}`,
     )
+  }
+  if (!['safe', 'extended', 'limited'].includes(policy.symbolSet)) {
+    throw new RangeError(`conjunto de símbolos desconhecido: ${String(policy.symbolSet)}`)
   }
   if (!policy.lower && !policy.upper && !policy.digits && !policy.symbols) {
     throw new RangeError('pelo menos um conjunto de caracteres precisa estar habilitado')
@@ -132,9 +144,14 @@ export function saltPreimage(
   assertValidCounter(counter)
   assertValidPolicy(policy)
   const encoder = new TextEncoder()
+  const normalizedService = normalizeService(service)
+  // Um serviço que se reduz a nada (".", "...", "…") geraria a mesma senha de qualquer outro vazio.
+  if (normalizedService.length === 0) {
+    throw new RangeError('serviço vazio depois da normalização')
+  }
   const fields = [
     ALGO_VERSION,
-    normalizeService(service),
+    normalizedService,
     normalizeField(login),
     String(counter),
     policyTag(policy),

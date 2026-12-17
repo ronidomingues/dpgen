@@ -102,7 +102,7 @@ insuportável.
 
 ## 4. A implementação de referência
 
-[`spec/reference.mjs`](../../../spec/reference.mjs) tem cerca de 200 linhas e
+[`spec/reference.mjs`](../../../spec/reference.mjs) tem cerca de 350 linhas e
 **zero dependências**. Ela reimplementa o algoritmo inteiro: normalização, salt,
 derivação e renderização.
 
@@ -141,7 +141,7 @@ senhas continuam recuperáveis com Node e este arquivo. É a diferença entre "e
 uso uma ferramenta" e "eu dependo de uma ferramenta".
 
 > **Recomendação:** guarde uma cópia de `reference.mjs` junto das suas anotações
-> de receita. São 200 linhas de JavaScript, e é a única dependência real do seu
+> de receita. São 350 linhas de JavaScript, e é a única dependência real do seu
 > esquema de senhas.
 
 Note que o segredo é lido do **stdin**, não de um argumento. Argumentos de linha

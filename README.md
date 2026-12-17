@@ -33,15 +33,35 @@ análise matemática do modelo criptográfico:
 
 ---
 
+## O que tem
+
+- **Gerador:** senha-mestra, serviço, login, versão e formato (Compatível, Padrão,
+  Longa, PIN, Só letras, ou personalizado, com três conjuntos de símbolos, inclusive
+  o de poucos especiais `! # $ & ? @` que certos sites exigem).
+- **Força da senha:** o botão **Força** da barra mostra a entropia, o tempo médio de
+  ataque e o que a entropia não diz; depois de gerar, um aviso resume "Sua senha é…".
+- **Conferência da senha-mestra:** o escudo ao lado do campo mostra, por 10 segundos,
+  três símbolos que revelam um erro de digitação.
+- **App instalável (PWA):** Android, Windows e Linux (Chrome e Edge), funciona
+  offline, abre links de receita na janela instalada e aceita "Compartilhar → DPGen".
+- **Sobre:** como funciona, segurança, uso na prática e perguntas frequentes.
+- **Português e inglês**, tema claro e escuro.
+
+---
+
 ## Como usar
 
-1. Digite a **senha-mestra** — a única que você precisa decorar.
-2. Confira a **impressão digital** (três símbolos coloridos). Se ela mudou desde
-   a última vez, você digitou errado.
-3. Informe o **serviço** (`github.com`) e o **login**.
-4. Escolha o **formato** e clique em **Gerar senha**.
+1. Digite a **senha-mestra**, a única que você precisa decorar. Para conferir que
+   digitou certo, toque no **escudo**: se os três símbolos forem os de sempre, está
+   certa.
+2. Informe o **serviço** (`github.com`) e o **login**.
+3. Escolha o **formato** e clique em **Gerar senha**.
 
 Para trocar a senha de um serviço sem mexer na mestra, aumente a **Versão**.
+
+> **Versão do algoritmo.** O DPGen usa o algoritmo `dpgen:v2` (2026-12-17). Senhas
+> geradas pelo `v1` não são reproduzíveis: o formato do salt mudou para eliminar uma
+> colisão entre campos. Veja [`SECURITY.md`](SECURITY.md).
 
 ---
 
@@ -65,7 +85,8 @@ keylogger ou extensão maliciosa.
 ```bash
 npm ci
 npm run dev        # servidor de desenvolvimento
-npm test           # vetores conhecidos + testes do núcleo criptográfico
+npm test           # vetores, conformidade, paridade app x referência, receita, força
+npm run vectors    # a implementação de referência confere os vetores
 npm run build      # tsc --noEmit + build de produção em dist/
 npm run preview    # serve o dist/ como ele vai para o ar
 ```
@@ -87,27 +108,33 @@ echo -n 'sua senha-mestra' | node spec/reference.mjs \
   --service github.com --login roni --counter 1 --preset standard
 ```
 
-Guarde uma cópia desse arquivo junto das suas anotações. São duzentas linhas de
-JavaScript — é a única dependência real do seu esquema de senhas.
+Guarde uma cópia desse arquivo junto das suas anotações. São cerca de 350 linhas de
+JavaScript, e é a única dependência real do seu esquema de senhas. A referência
+recusa entrada inválida (`--length abc`, `--counter 0`) em vez de gerar uma senha
+"aproximada".
 
 ---
 
 ## Auditando
 
-O núcleo criptográfico são cinco arquivos pequenos, sem abstração nenhuma pelo
-caminho:
+O núcleo criptográfico fica em `src/crypto/`, sem React, sem DOM e sem abstração
+nenhuma pelo caminho:
 
 | Arquivo | Responsabilidade |
 |---|---|
 | [`src/crypto/spec.ts`](src/crypto/spec.ts) | Constantes do algoritmo, alfabetos, presets, perfis de custo |
-| [`src/crypto/salt.ts`](src/crypto/salt.ts) | Normalização das entradas e construção do salt |
+| [`src/crypto/salt.ts`](src/crypto/salt.ts) | Normalização das entradas e construção do salt (campos com tamanho prefixado) |
 | [`src/crypto/derive.ts`](src/crypto/derive.ts) | Argon2id e montagem da senha |
-| [`src/crypto/render.ts`](src/crypto/render.ts) | Bytes → senha, com conformidade de política |
-| [`src/crypto/fingerprint.ts`](src/crypto/fingerprint.ts) | Impressão digital da senha-mestra |
+| [`src/crypto/render.ts`](src/crypto/render.ts) | Bytes → senha, com conformidade de política e entropia exata |
+| [`src/crypto/fingerprint.ts`](src/crypto/fingerprint.ts) | Conferência da senha-mestra (sob demanda, com Argon2id) |
+| [`src/crypto/recipe.ts`](src/crypto/recipe.ts) | Link com os parâmetros não secretos, com validação estrita |
+| [`src/crypto/strength.ts`](src/crypto/strength.ts) | Faixas de força, tempo de ataque e estimativa quântica |
 
 `npm test` compara a implementação do app (Argon2id em **WASM**, via `hash-wasm`)
-com os vetores gerados pela referência (Argon2id **nativo do Node**). Passar nos
-dois é um cross-check entre implementações independentes do mesmo algoritmo.
+com a implementação de referência (Argon2id **nativo do Node**), tanto nos vetores
+conhecidos quanto num teste diferencial com entradas aleatórias e Unicode estranho.
+Passar nos dois é um cross-check entre implementações independentes do mesmo
+algoritmo. O processo de entrega publica um atestado de proveniência do build.
 
 Conferindo as promessas você mesmo, no navegador:
 
@@ -121,17 +148,36 @@ Conferindo as promessas você mesmo, no navegador:
 
 ---
 
+## Segurança
+
+O modelo de ameaças, as decisões e seus custos estão em [`SECURITY.md`](SECURITY.md):
+o que o DPGen protege e o que não protege, a resistência a computadores quânticos e a
+cadeia de entrega. Para relatar uma vulnerabilidade use o **relato privado** do GitHub
+(aba *Security* → *Report a vulnerability*), não uma issue pública.
+
+---
+
 ## Publicando no GitHub Pages
 
+O código vive neste repositório e o site é servido por **outro**, o
+`andradasdev/dpgen` (a URL fica `https://andradasdev.github.io/dpgen/`). O workflow
+[`build-and-push-to-andradasdev.yml`](.github/workflows/build-and-push-to-andradasdev.yml)
+roda a cada push na `main`: vetores, testes, auditoria das dependências de produção,
+build, atestado de proveniência e `git push` do `dist/` para o repositório de
+destino, usando um token guardado no secret `DPGEN_ANDRADASDEV`.
+
+Para publicar o seu:
+
 1. Ajuste `REPO_URL` em [`src/config.ts`](src/config.ts) e `VITE_SITE_URL` no
-   [`.env`](.env) para o seu usuário/organização.
+   [`.env`](.env) para o seu usuário ou organização.
 2. Confirme que `base` em [`vite.config.ts`](vite.config.ts) corresponde ao nome
-   do repositório (`/dpgen/`). Se você usar um repositório
-   `<usuario>.github.io`, mude para `/`.
-3. Em **Settings → Pages**, selecione **GitHub Actions** como origem.
-4. Faça push na `main`. O workflow
-   [`deploy.yml`](.github/workflows/deploy.yml) roda os testes, constrói e
-   publica.
+   do repositório de destino (`/dpgen/`). Se usar um repositório `<usuario>.github.io`,
+   mude para `/`.
+3. No repositório de destino, em **Settings → Pages**, escolha **Deploy from a
+   branch** (`main`, pasta `/`). **Não** use "GitHub Actions" como origem: o push do
+   `dist/` não publicaria nada.
+4. Crie o token e o secret como descrito no
+   [manual de deploy](docs/manual-deploy-github-pages-cross-repo.md) e faça push na `main`.
 
 ---
 

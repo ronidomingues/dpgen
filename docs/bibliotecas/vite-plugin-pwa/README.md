@@ -82,11 +82,11 @@ Resultado do build:
 ```
 PWA v1.3.0
 mode      generateSW
-precache  22 entries (764.91 KiB)
+precache  26 entries (814.04 KiB)
 ```
 
 Vinte e dois arquivos — HTML, JavaScript, CSS, fontes, ícones e o manifesto —
-totalizando cerca de 765 KB. É o site inteiro.
+totalizando cerca de 815 KB. É o site inteiro.
 
 Os nomes com hash gerados pelo [Vite](../vite/) são essenciais aqui: quando uma
 nova versão é publicada, os nomes mudam, o worker percebe a diferença e baixa

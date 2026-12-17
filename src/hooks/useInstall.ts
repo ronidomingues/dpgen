@@ -73,9 +73,13 @@ export function useInstall() {
     const event = deferred
     deferred = null // o evento só serve uma vez
     notify()
-    await event.prompt()
-    const { outcome } = await event.userChoice
-    if (outcome === 'accepted') setDismissed(true)
+    try {
+      await event.prompt()
+      const { outcome } = await event.userChoice
+      if (outcome === 'accepted') setDismissed(true)
+    } catch {
+      // Sem gesto do usuário (ou diálogo já aberto): o botão "Como instalar" segue disponível.
+    }
   }, [])
 
   return {

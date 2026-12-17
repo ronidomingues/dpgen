@@ -11,12 +11,13 @@
  * segundos. Agora:
  *   1. só é calculada quando a pessoa pede (botão) e some sozinha;
  *   2. nunca aparece enquanto se digita, então não há marca de prefixos;
- *   3. usa Argon2id no perfil "fast" com um sal próprio, então testar um palpite
- *      contra a marca custa o mesmo que testar um palpite contra uma senha real.
+ *   3. usa Argon2id no perfil padrão (64 MiB, 3 passagens) com um sal próprio, então
+ *      testar um palpite contra a marca custa o mesmo que testar um palpite de senha
+ *      (e não o de um HMAC).
  * Ainda são 24 bits visíveis da mestra completa: não fotografe nem compartilhe.
  */
 
-import { ALGO_VERSION } from './spec'
+import { ALGO_VERSION, DEFAULT_COST_PROFILE, type CostProfileId } from './spec'
 
 export const FINGERPRINT_LABEL = `${ALGO_VERSION}:fingerprint`
 
@@ -47,6 +48,9 @@ export interface FingerprintGlyph {
   shape: number
   color: string
 }
+
+/** Perfil de custo da marca: o padrão, o mesmo que um palpite de senha comum custa ao atacante. */
+export const FINGERPRINT_COST: CostProfileId = DEFAULT_COST_PROFILE
 
 /** Quantos bytes da derivação a marca usa: 2 por símbolo (forma e cor). */
 export const FINGERPRINT_BYTES = 6

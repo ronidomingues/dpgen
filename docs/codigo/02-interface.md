@@ -461,7 +461,7 @@ o conjunto encolhe a 70% e some (550–700 ms).
 ## Endurecimentos da auditoria de segurança (2026-12-17)
 
 - **Conferência da mestra sob demanda** (`FingerprintCheck`): o escudo ao lado do
-  campo calcula a marca (Argon2id "fast", no worker), mostra por 10 s e some ao mudar
+  campo calcula a marca (Argon2id no perfil padrão, no worker), mostra por 10 s e some ao mudar
   a mestra. Não há mais marca durante a digitação.
 - **Receita da URL estrita** (`decodeRecipe`): parâmetro presente e inválido recusa a
   receita inteira (nada de ajuste silencioso); `k` só aceita chaves próprias; o link

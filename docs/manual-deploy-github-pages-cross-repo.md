@@ -97,8 +97,8 @@ github.com/organizations/<sua-org>/settings/billing
 ```
 
 Consequência importante do desenho: **o repositório B não guarda histórico nem
-código**. O workflow usa `force_orphan: true`, que apaga o histórico do branch de
-destino a cada publicação. Nunca edite nada diretamente em B — qualquer alteração
+código**. O workflow faz `git push --force` de um único commit novo, o que apaga o
+histórico do branch de destino a cada publicação. Nunca edite nada diretamente em B — qualquer alteração
 some no próximo deploy.
 
 ---
@@ -234,58 +234,83 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # assinatura da proveniência
+      attestations: write
     steps:
-      - uses: actions/checkout@v5
+      # Todas as actions fixadas por SHA de commit (o comentário diz a versão).
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '24'
           cache: npm
 
       - run: npm ci
-
-      - name: Conferir vetores da implementação de referência
-        run: npm run vectors
-
-      - name: Testes
-        run: npm test
+      - run: npm run vectors
+      - run: npm test
+      - run: npm audit --omit=dev
 
       - name: Build
         run: npm run build
         env:
           BASE_PATH: /dpgen/
 
-      - name: Publicar dist em andradasdev/dpgen
-        uses: peaceiris/actions-gh-pages@v4
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          personal_token: ${{ secrets.DPGEN_ANDRADASDEV }}
-          external_repository: andradasdev/dpgen
-          publish_branch: main
-          publish_dir: ./dist
-          force_orphan: true
+          subject-path: dist/**
+
+      - name: Publicar dist em andradasdev/dpgen
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DPGEN_ANDRADASDEV }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          auth="$(printf 'x-access-token:%s' "$DEPLOY_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          cd dist
+          git init -q -b main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "deploy: ${GITHUB_REPOSITORY}@${SOURCE_SHA}"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth}" \
+            push --force https://github.com/andradasdev/dpgen.git main
 ```
+
+(O arquivo completo, com todos os comentários, está em
+[`.github/workflows/`](../.github/workflows/build-and-push-to-andradasdev.yml).)
 
 ### 8.1 Linha a linha, o que importa
 
-**`personal_token`** — é aqui que o secret entra. A action tem também um campo
-`github_token`, que serve apenas para deploy no **mesmo** repositório; para
-cross-repo é obrigatoriamente `personal_token`.
+**Actions fixadas por SHA** — uma tag móvel (`@v5`) pode ser reapontada para código
+malicioso. O SHA não. O comentário ao lado diz qual versão ele representa.
 
-**`external_repository`** — sem esta linha, a action publicaria no próprio
-repositório A.
+**`permissions: contents: read`** — o `GITHUB_TOKEN` do job só lê o código. Quem
+escreve no repositório B não é ele, e sim o token do secret.
 
-**`publish_branch: main`** — o branch que será criado/sobrescrito em B. Precisa
-ser o mesmo selecionado na configuração do Pages (seção 9).
+**O token só aparece no último passo.** Antes, uma action de terceiros
+(`peaceiris/actions-gh-pages`) recebia o token pessoal: se ela fosse comprometida,
+um atacante trocaria o JavaScript servido. Agora só o `git push` do último passo o
+vê, e `persist-credentials: false` impede que o `checkout` o deixe no disco.
 
-**`publish_dir: ./dist`** — a pasta gerada pelo build. Só o conteúdo dela é
-enviado, sem o resto do projeto.
+**`git push --force ... main`** — o equivalente do antigo `force_orphan`: cada deploy
+recria o branch do zero, com **um único commit** (`git init` dentro de `dist/`).
+Sem isso, o repositório B acumularia um commit de build por push, para sempre.
+A consequência é que B não tem histórico para auditar; a proveniência vem do
+atestado e da mensagem do commit (`deploy: <repositório>@<SHA de origem>`).
 
-**`force_orphan: true`** — cada deploy recria o branch do zero, com um único
-commit. Sem isso, o repositório B acumularia um commit de build por push, para
-sempre, inchando o clone.
+**`attest-build-provenance`** — assina, no Sigstore, que cada arquivo de `dist/`
+foi gerado por este workflow a partir deste commit.
 
 **`BASE_PATH: /dpgen/`** — o mais sutil e o mais destrutivo quando errado.
 
@@ -319,11 +344,8 @@ que **ignora arquivos e pastas começados com `_`** — exatamente o padrão de 
 que muitos bundlers geram. O resultado seriam arquivos faltando sem explicação.
 
 A solução é um arquivo vazio chamado `.nojekyll` na raiz do site. Neste projeto
-ele está coberto duas vezes:
-
-- `public/.nojekyll` é copiado para o `dist/` pelo Vite;
-- a action `peaceiris/actions-gh-pages` também cria um automaticamente, já que
-  `enable_jekyll` não foi ativado.
+ele vem de `public/.nojekyll`, que o Vite copia para o `dist/`; como o `git push` publica
+o `dist/` como está, é esse arquivo que vale.
 
 ---
 

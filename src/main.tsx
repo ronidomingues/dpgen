@@ -2,10 +2,15 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import { App } from './App'
+import { blockFramedPage, isFramed } from './frameGuard'
 import './index.css'
 
 // Dentro de um quadro de outra página, `public/frame-guard.js` já apagou tudo.
-if ((window as unknown as { __dpgenFramed?: boolean }).__dpgenFramed) throw new Error('embutido em quadro')
+// Se o script não carregou (ou foi contornado), a checagem se repete aqui, antes do React.
+if ((window as unknown as { __dpgenFramed?: boolean }).__dpgenFramed || isFramed()) {
+  blockFramedPage()
+  throw new Error('embutido em quadro')
+}
 
 const container = document.getElementById('root')
 if (!container) throw new Error('#root não encontrado')

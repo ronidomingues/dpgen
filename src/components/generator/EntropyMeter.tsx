@@ -97,7 +97,7 @@ export function EntropyMeter({
         aria-valuemax={METER_MAX_BITS}
         aria-valuenow={Math.round(bits)}
         aria-valuetext={`${m.bits(bits)}, ${m.levels[level]}`}
-        className="relative h-2.5 w-full overflow-hidden rounded-full bg-surface"
+        className="relative h-2.5 w-full overflow-hidden rounded-full bg-border"
       >
         <div
           className={cx('h-full rounded-full transition-all duration-300', style.bar)}
@@ -120,7 +120,7 @@ export function EntropyMeter({
             className={cx(
               'absolute top-0 whitespace-nowrap',
               // Em tela estreita "Razoável" e "Forte" se encostariam: a cor já diz a faixa.
-              id === 'fair' && 'hidden sm:block',
+              (id === 'fair' || id === 'good') && 'hidden sm:block',
             )}
             style={id === 'excellent' ? { right: 0 } : { left: `${SCALE_STARTS[index]}%` }}
           >

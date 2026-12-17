@@ -46,18 +46,22 @@ export function Modal({
         event.preventDefault()
         onClose()
       }}
+      // Fechada por fora do React (CloseWatcher, `dialog.close()`): sincroniza o estado.
+      onClose={() => {
+        if (open) onClose()
+      }}
       onClick={(event) => {
         if (event.target === ref.current) onClose() // clique no fundo
       }}
       className={cx(
         'm-auto max-h-[92dvh] overflow-hidden',
         widthClass,
-        'rounded-2xl rounded-2xl border border-border bg-surface p-0 text-fg shadow-lift backdrop:bg-black/60 backdrop:backdrop-blur-sm',
+        'rounded-2xl border border-border bg-surface p-0 text-fg shadow-lift backdrop:bg-black/60 backdrop:backdrop-blur-sm',
       )}
     >
       <div className="flex max-h-[92dvh] flex-col">
         <header className="flex items-center gap-2 border-b border-border px-4 py-3 sm:px-6">
-          <h2 id={titleId} className="mr-auto text-lg font-bold">
+          <h2 id={titleId} className="mr-auto text-lg font-extrabold">
             {title}
           </h2>
           <button

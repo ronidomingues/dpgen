@@ -46,14 +46,16 @@ Regras comuns:
   em U+FFFD faria entradas diferentes gerarem a mesma senha.
 - `service` e `login` têm no máximo **512** caracteres após a normalização; mais que
   isso, a derivação falha.
-- `service` não pode ficar vazio (após `trim`) e `master` não pode ser vazia.
+- `service` não pode ficar vazio (após `trim`) **nem se reduzir a nada depois da
+  normalização** (`.`, `...`, `…`), e `master` não pode ser vazia.
 
 A senha-mestra passa apenas por normalização Unicode NFKC — espaços nas pontas e
 maiúsculas fazem parte do segredo. Serviço e login são normalizados de forma
 agressiva para que `"  GitHub.COM "` e `"github.com"` produzam a mesma senha.
 
-`canonicalHost(x)`: remove todos os pontos finais de `x`. Depois, **somente se** `x`
-tiver algum caractere não-ASCII, **e** não tiver espaço nem `/ @ : ? # \`, **e**
+`canonicalHost(x)`: troca `。` (U+3002) e `｡` (U+FF61) por `.` e remove todos os pontos finais
+de `x`. Depois, **somente se** `x`
+tiver algum caractere não-ASCII, **e** não tiver espaço nem `/ @ : ? # \ %`, **e**
 contiver um ponto, tenta `new URL("https://" + x).hostname` (WHATWG URL, que aplica
 punycode) e usa o resultado; se a análise falhar, mantém `x`. Assim `café.com`,
 `CAFÉ.com.` e `xn--caf-dma.com` dão o mesmo serviço (`xn--caf-dma.com`), que é o que
@@ -74,7 +76,9 @@ onde:
 - `length` — o comprimento em decimal, sem zeros à esquerda (ex.: `16`);
 - `flags` — quatro caracteres `0`/`1`, **nesta ordem**: minúsculas, maiúsculas,
   dígitos, símbolos (ex.: `1111`);
-- `symbolSet` — a string literal `safe`, `extended` ou `limited`;
+- `symbolSet` — a string literal `safe`, `extended` ou `limited`. **Com `symbols = 0`
+  usa-se sempre `safe`**, qualquer que seja o valor escolhido: o conjunto de símbolos não muda
+  o alfabeto, então não pode mudar a senha;
 - `ambiguousFlag` — `1` se caracteres ambíguos são excluídos, senão `0`.
 
 Exemplo: a política padrão vira `16|1111|safe|0`.
@@ -246,6 +250,21 @@ A entrada tem 1024 bits. O pior caso (`length = 64`, alfabeto estendido de 90
 caracteres) consome cerca de 450 bits. O desvio da distribuição uniforme fica na
 ordem de 2⁻⁵⁷⁰ — irrelevante em qualquer sentido prático.
 
+### 6.2 Entropia exata e uniformidade
+
+A entropia mostrada pelo app é `log2` do **número de senhas que a política admite** (inclusão–exclusão
+sobre as classes). Ela é exata nesse sentido. O gerador, porém, **não é uniforme** sobre essas senhas:
+a probabilidade de cada uma é proporcional ao produto dos tamanhos das classes, porque cada classe
+exigida força um caractere inserido numa posição derivada. A perda é pequena (entropia mínima até
+cerca de 0,7 bit abaixo do valor mostrado nos presets) e foi medida por enumeração.
+
+### 6.3 Dependência do Unicode e do IDNA
+
+`normalize('NFKC')`, `toLowerCase()` e a conversão de domínio (`new URL(...).hostname`, UTS 46) dependem do
+motor e da versão do Unicode (conferido em Node 24 e 26). Para serviços ASCII não há diferença; para
+domínios internacionais raros ou scripts novos, motores com tabelas diferentes poderiam produzir sais
+diferentes. Em caso de dúvida, use a forma ASCII do domínio (`xn--...`).
+
 ---
 
 ## 7. Impressão digital da senha-mestra
@@ -255,7 +274,7 @@ perceber um erro de digitação na mestra antes de gerar.
 
 ```
 salt   := SHA-256(UTF-8("dpgen:v2:fingerprint"))
-bytes  := Argon2id(NFKC(master), salt, perfil "fast", 128 bytes)
+bytes  := Argon2id(NFKC(master), salt, perfil padrão "balanced", 128 bytes)
 glifos := três pares (forma, cor) a partir dos seis primeiros bytes
 ```
 
@@ -268,7 +287,7 @@ segundos. Na `v2`:
 - só é calculada **quando a pessoa pede** (botão), some em 10 s e some na hora se a
   mestra mudar, então nunca há marca de prefixos;
 - usa **Argon2id** com um sal próprio, então testar um palpite contra a marca custa o
-  mesmo que testar um palpite contra uma senha real.
+  o mesmo que testar um palpite de senha no perfil padrão `balanced` (64 MiB, 3 passagens).
 
 Custo de privacidade que permanece: são 24 bits visíveis da mestra completa. Não
 fotografe nem compartilhe a marca.

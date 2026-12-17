@@ -17,13 +17,20 @@ export const FINGERPRINT_VISIBLE_MS = 10_000
 export function FingerprintCheck({
   master,
   request,
+  onShownChange,
 }: {
   master: string
   request: (master: string) => Promise<Uint8Array>
+  /** Avisa o formulário quando a marca aparece ou some (para mostrar o aviso de privacidade). */
+  onShownChange?: (shown: boolean) => void
 }) {
   const { t } = useI18n()
   const [glyphs, setGlyphs] = useState<FingerprintGlyph[] | null>(null)
   const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    onShownChange?.(glyphs !== null)
+  }, [glyphs, onShownChange])
 
   // Qualquer mudança na mestra apaga a marca: ela só vale para o texto conferido.
   useEffect(() => setGlyphs(null), [master])

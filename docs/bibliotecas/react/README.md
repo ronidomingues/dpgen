@@ -159,7 +159,7 @@ uma linha de React, testável isoladamente e reimplementável em qualquer
 linguagem.
 
 Essa separação é a razão de a [implementação de referência em Node](../node-crypto-argon2/)
-poder existir em 200 linhas.
+poder existir em 350 linhas.
 
 ---
 

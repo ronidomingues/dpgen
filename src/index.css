@@ -89,7 +89,7 @@
 
   /* Gradiente de assinatura: preenchimento (vivo) e texto (escurecido no claro, para o AA). */
   --signature: linear-gradient(120deg, #7c5cff 0%, #22d3ee 55%, #a3ff12 100%);
-  --signature-text: linear-gradient(120deg, #5b3ee0 0%, #0891b2 60%, #4d9900 100%);
+  --signature-text: linear-gradient(120deg, #5b3ee0 0%, #0e7490 60%, #3f7f00 100%);
 
   /* Vidro: gradiente branco translúcido, borda de 1 px e brilho no topo. */
   --glass-top: rgb(255 255 255 / 0.92);
@@ -204,6 +204,12 @@
    --------------------------------------------------------------------------- */
 
 @layer base {
+  /* Num gerador de senhas o usuário precisa ver exatamente os caracteres: sem ligaduras
+     (a fonte transformaria `<=>` em "⟺"). */
+  .font-mono {
+    font-variant-ligatures: none;
+  }
+
   /* Barras de rolagem e controles nativos seguem o tema ativo. */
   :root {
     color-scheme: light dark;
@@ -322,7 +328,7 @@
 }
 
 @utility cursor-blink {
-  animation: ard-blink 1.1s steps(1) infinite;
+  animation: ard-blink 1.1s steps(1) 5; /* para depois de ~5 s (WCAG 2.2.2) */
 }
 
 @keyframes ard-sweep {

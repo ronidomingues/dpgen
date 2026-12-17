@@ -33,7 +33,7 @@ export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => v
         <div
           role="tablist"
           aria-label={t.about.nav}
-          className="no-scrollbar flex gap-1 overflow-x-auto border-b border-border px-3 sm:px-5"
+          className="no-scrollbar flex shrink-0 gap-1 overflow-x-auto border-b border-border px-3 sm:px-5"
         >
           {t.about.tabs.map((label, index) => (
             <button
@@ -43,7 +43,22 @@ export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => v
               id={`sobre-aba-${index}`}
               aria-selected={tab === index}
               aria-controls="sobre-painel"
+              tabIndex={tab === index ? 0 : -1}
               onClick={() => setTab(index)}
+              onKeyDown={(event) => {
+                // Teclado de abas: ← → Home End (WAI-ARIA), com o foco indo junto.
+                const last = TABS.length - 1
+                const next =
+                  event.key === 'ArrowRight' ? (index === last ? 0 : index + 1)
+                  : event.key === 'ArrowLeft' ? (index === 0 ? last : index - 1)
+                  : event.key === 'Home' ? 0
+                  : event.key === 'End' ? last
+                  : null
+                if (next === null) return
+                event.preventDefault()
+                setTab(next)
+                document.getElementById(`sobre-aba-${next}`)?.focus()
+              }}
               className={cx(
                 '-mb-px h-11 shrink-0 border-b-2 px-3 text-sm font-medium whitespace-nowrap transition',
                 tab === index
@@ -60,6 +75,16 @@ export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => v
       <div id="sobre-painel" role="tabpanel" aria-labelledby={`sobre-aba-${tab}`}>
         <Active />
       </div>
+      <p className="mt-8 border-t border-border pt-4 text-xs text-fg-subtle">
+        <a
+          href={`${import.meta.env.BASE_URL}THIRD-PARTY-NOTICES.txt`}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="underline decoration-border underline-offset-4 transition hover:text-fg hover:decoration-accent-fg"
+        >
+          {t.about.licenses}
+        </a>
+      </p>
     </Modal>
   )
 }

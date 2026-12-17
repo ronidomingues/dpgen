@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -47,9 +48,12 @@ function cspPlugin() {
 // GitHub Pages de projeto serve em /<repo>/. O CI sobrescreve via BASE_PATH.
 const base = process.env.BASE_PATH ?? '/dpgen/'
 
+const packageVersion: string = JSON.parse(readFileSync('./package.json', 'utf8')).version
+
 export default defineConfig({
   base,
-  define: { __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '') },
+  // Lê do package.json (e não de `npm_package_version`): `npx vite build` direto também mostra a versão.
+  define: { __APP_VERSION__: JSON.stringify(packageVersion) },
   plugins: [
     react(),
     tailwindcss(),
@@ -59,7 +63,11 @@ export default defineConfig({
       includeAssets: ['icons/favicon.svg', 'icons/apple-touch-icon.png'],
       workbox: {
         // O WASM do Argon2id vai embutido no JS, mas garantimos todo o resto offline.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest,txt}'],
+        // Só a raiz do app cai no index.html offline. Antes, QUALQUER caminho sob
+        // /dpgen/ (ex.: /dpgen/x/y) abria o app, e ali o `frame-guard.js` relativo
+        // dava 404 e o anti-clickjacking era contornado.
+        navigateFallbackAllowlist: [new RegExp(`^${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(index\\.html)?(\\?.*)?$`)],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
       },
       manifest: {
@@ -85,6 +93,7 @@ export default defineConfig({
         share_target: {
           action: '.',
           method: 'GET',
+          enctype: 'application/x-www-form-urlencoded',
           params: { title: 'title', text: 'text', url: 'url' },
         },
         // Pressionar e segurar o ícone: receitas prontas (sem serviço nem segredo).
@@ -101,7 +110,7 @@ export default defineConfig({
           },
           {
             name: 'PIN numérico',
-            url: './#v=1&n=6&f=0010&y=safe&x=0&c=1&k=fast',
+            url: './#v=1&n=6&f=0010&y=safe&x=0&c=1&k=balanced',
             icons: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
           },
         ],

@@ -26,6 +26,13 @@ describe('serviceFromShare', () => {
   })
 })
 
+describe('limite de tamanho', () => {
+  it('recusa um serviço gigante em vez de preencher o campo', () => {
+    expect(serviceFromShare(`?text=http://${'a'.repeat(100_000)}.com`)).toBeNull()
+    expect(serviceFromShare(`?text=${'a'.repeat(300)}.com`)).toBeNull()
+  })
+})
+
 describe('isShareQuery', () => {
   it('reconhece só os parâmetros do compartilhamento', () => {
     expect(isShareQuery('?url=x')).toBe(true)

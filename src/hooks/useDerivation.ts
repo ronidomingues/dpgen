@@ -106,7 +106,7 @@ export function useDerivation() {
     [ensureWorker],
   )
 
-  /** Impressão digital da mestra (Argon2id "fast"), calculada só quando pedida. */
+  /** Impressão digital da mestra (Argon2id, perfil padrão), calculada só quando pedida. */
   const fingerprint = useCallback(
     (master: string) =>
       new Promise<Uint8Array>((resolve, reject) => {

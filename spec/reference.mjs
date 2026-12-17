@@ -83,10 +83,12 @@ export function normalizeField(value) {
 
 // Serviço: sem ponto final e, com letras não-ASCII em algo que parece domínio, em punycode.
 export function normalizeService(value) {
-  let host = normalizeField(value).replace(/\.+$/, '')
-  if (/[^\x00-\x7f]/.test(host) && /^[^\s/@:?#\\]+$/.test(host) && host.includes('.')) {
+  // Pontos finais ideográficos (U+3002, U+FF61) valem como ponto num domínio (UTS 46).
+  let host = normalizeField(value).replace(/[\u3002\uff61]/g, '.').replace(/\.+$/, '')
+  // `%` fica de fora: o analisador de host decodificaria `%41` e juntaria entradas diferentes.
+  if (/[^\x00-\x7f]/.test(host) && /^[^\s/@:?#\\%]+$/.test(host) && host.includes('.')) {
     try {
-      host = new URL(`https://${host}`).hostname
+      host = new URL(`https://${host}`).hostname.replace(/\.+$/, '')
     } catch {
       // não é domínio válido: mantém o texto normalizado
     }
@@ -96,7 +98,8 @@ export function normalizeService(value) {
 
 function policyTag(p) {
   const flags = [p.lower, p.upper, p.digits, p.symbols].map((on) => (on ? '1' : '0')).join('')
-  return [String(p.length), flags, p.symbolSet, p.excludeAmbiguous ? '1' : '0'].join('|')
+  // Com símbolos desligados o conjunto de símbolos não pode mudar o salt (achado R-01).
+  return [String(p.length), flags, p.symbols ? p.symbolSet : 'safe', p.excludeAmbiguous ? '1' : '0'].join('|')
 }
 
 function assertValid(counter, policy) {
@@ -118,7 +121,9 @@ function assertValid(counter, policy) {
 // campo pode ser confundido com a fronteira do seguinte (o separador do v1 colidia).
 export function buildSalt(service, login, counter, policy) {
   assertValid(counter, policy)
-  const fields = [ALGO_VERSION, normalizeService(service), normalizeField(login), String(counter), policyTag(policy)]
+  const normalizedService = normalizeService(service)
+  if (normalizedService.length === 0) throw new RangeError('serviço vazio depois da normalização')
+  const fields = [ALGO_VERSION, normalizedService, normalizeField(login), String(counter), policyTag(policy)]
   const chunks = []
   for (const field of fields) {
     const bytes = Buffer.from(field, 'utf8')
@@ -228,7 +233,7 @@ function strictInteger(raw, flag) {
 
 function policyFromArgs(args) {
   const preset = typeof args.preset === 'string' ? args.preset : 'standard'
-  if (!(preset in PRESETS)) {
+  if (!Object.hasOwn(PRESETS, preset)) {
     throw new Error(`preset desconhecido: ${preset} (use ${Object.keys(PRESETS).join(', ')})`)
   }
   const policy = { ...PRESETS[preset] }
@@ -260,6 +265,9 @@ function buildVectors() {
     { name: 'normalizacao/dominio-punycode', master: 'correct horse battery staple', service: 'xn--caf-dma.com', login: 'roni', counter: 1, preset: 'standard', cost: 'fast' },
     { name: 'salt/campos-distintos-a', master: 'x', service: 'a\u001fb', login: 'c', counter: 1, preset: 'standard', cost: 'fast' },
     { name: 'salt/campos-distintos-b', master: 'x', service: 'a', login: 'b\u001fc', counter: 1, preset: 'standard', cost: 'fast' },
+    { name: 'policy/simbolos-desligados-ignoram-o-conjunto', master: 'senha mestra com acentuação: ção ñ ü', service: 'banco.com.br', login: 'maria@example.com', counter: 1, preset: 'compat', cost: 'balanced', overrides: { symbolSet: 'limited' } },
+    { name: 'normalizacao/ponto-final-ideografico', master: 'correct horse battery staple', service: 'github.com。', login: 'roni', counter: 1, preset: 'standard', cost: 'fast' },
+    { name: 'normalizacao/sem-ponto-final', master: 'correct horse battery staple', service: 'github.com', login: 'roni', counter: 1, preset: 'standard', cost: 'fast' },
     { name: 'custom/6-ambiguos-fora', master: 'x', service: 'minimo.example', login: 'u', counter: 1, preset: 'standard', cost: 'fast', overrides: { length: 6, excludeAmbiguous: true } },
   ]
 

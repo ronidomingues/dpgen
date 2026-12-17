@@ -24,13 +24,15 @@
   var body = document.createElement('body')
   body.setAttribute('role', 'alert')
   var text = document.createElement('p')
-  text.textContent =
-    'Por segurança, o DPGen não funciona dentro de outra página. Abra-o numa aba própria.'
+  var pt = (navigator.language || '').slice(0, 2).toLowerCase() === 'pt'
+  text.textContent = pt
+    ? 'Por segurança, o DPGen não funciona dentro de outra página. Abra-o numa aba própria.'
+    : 'For security, DPGen does not work inside another page. Open it in its own tab.'
   var link = document.createElement('a')
   link.href = location.origin + location.pathname // sem o fragmento (a receita)
   link.target = '_blank'
   link.rel = 'noopener noreferrer'
-  link.textContent = 'Abrir o DPGen'
+  link.textContent = pt ? 'Abrir o DPGen' : 'Open DPGen'
   body.appendChild(text)
   body.appendChild(link)
   root.appendChild(body)

@@ -1,5 +1,5 @@
 /**
- * DPGen (`dpgen:v1`) — constantes do algoritmo.
+ * DPGen (`dpgen:v2`) — constantes do algoritmo.
  *
  * ATENÇÃO: tudo neste arquivo faz parte do contrato de reprodutibilidade.
  * Mudar qualquer valor aqui muda TODAS as senhas já geradas. Evoluir o algoritmo

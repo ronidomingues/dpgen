@@ -37,7 +37,7 @@ internacionais; a quarta é aritmética.
 |---|---|---|---|
 | **Argon2id** | [`hash-wasm/`](./hash-wasm/) | Transforma o segredo em 128 bytes, a um custo proibitivo para quem tenta adivinhar | `hash-wasm@4.12.0` |
 | **SHA-256** | [`webcrypto-sha256/`](./webcrypto-sha256/) | Comprime os dados públicos num salt de tamanho fixo | Nativo do navegador |
-| **HMAC-SHA-256** | [`webcrypto-hmac/`](./webcrypto-hmac/) | Gera a impressão digital visual da senha-mestra | Nativo do navegador |
+| **HMAC-SHA-256** | [`webcrypto-hmac/`](./webcrypto-hmac/) | Era a impressão digital da senha-mestra; hoje ela usa Argon2id (o texto fica como estudo do compromisso) | Nativo do navegador |
 | **BigInt** | [`bigint-aritmetica/`](./bigint-aritmetica/) | Converte os 128 bytes numa senha legível, sem viés | Nativo da linguagem |
 
 > Repare que **três das quatro não são dependências instaladas**. São recursos do
@@ -50,7 +50,7 @@ internacionais; a quarta é aritmética.
 |---|---|---|
 | Salt (SHA-256) | **Rápida** | Só mistura dados públicos. Ninguém ganha nada atacando isso |
 | Derivação (Argon2id) | **Lenta e cara em memória** | É aqui que o segredo entra. Cada tentativa do atacante tem que doer |
-| Impressão digital (HMAC) | **Rápida** | Precisa responder enquanto o usuário digita — e é justamente por ser rápida que ela tem um custo de privacidade, [quantificado aqui](./webcrypto-hmac/#6-para-quem-estuda-matemática-quanto-custa-exatamente) |
+| Impressão digital (Argon2id, perfil padrão) | **Lenta como um palpite real** | Só roda sob demanda (botão), então não precisa responder a cada tecla; ser lenta tira do atacante o oráculo barato que o HMAC rápido dava ([história](./webcrypto-hmac/)) |
 | Renderização (BigInt) | **Exata** | Qualquer imprecisão produziria senhas irreprodutíveis |
 
 ---
@@ -60,7 +60,7 @@ internacionais; a quarta é aritmética.
 | Pasta | Papel |
 |---|---|
 | [`node-crypto-argon2/`](./node-crypto-argon2/) | Uma **segunda** implementação do Argon2id, por outros autores, que gera os vetores contra os quais o aplicativo é testado |
-| [`vitest/`](./vitest/) | Executa a comparação — 40 testes que rodam antes de qualquer publicação |
+| [`vitest/`](./vitest/) | Executa a comparação: 101 testes que rodam antes de qualquer publicação |
 
 A ideia: uma implementação que produza o resultado **errado mas consistente**
 seria indetectável no uso normal. Só uma segunda implementação independente

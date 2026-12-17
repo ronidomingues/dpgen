@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useI18n } from '../../i18n/I18nProvider'
 import { useHashDialog } from '../../hooks/useHashDialog'
 import { entropyBits } from '../../crypto/render'
@@ -45,6 +45,8 @@ export function StrengthDialog({
 }
 
 export interface GeneratedInfo {
+  /** Formato com que a senha foi gerada: a janela "Força" aberta pelo aviso usa este. */
+  policy: Policy,
   /** Muda a cada geração, para o aviso reaparecer mesmo com a mesma força. */
   key: number
   level: Strength
@@ -55,7 +57,7 @@ export interface GeneratedInfo {
 export function describeStrength(policy: Policy): Omit<GeneratedInfo, 'key'> | null {
   try {
     const bits = entropyBits(policy)
-    return { level: strengthOf(bits), bits }
+    return { policy, level: strengthOf(bits), bits }
   } catch {
     return null
   }
@@ -85,46 +87,55 @@ export function StrengthToast({
   onClose: () => void
 }) {
   const { t } = useI18n()
+  const [paused, setPaused] = useState(false)
 
   useEffect(() => {
-    if (!info) return
+    if (!info || paused) return
     const timer = setTimeout(onClose, TOAST_MS)
     return () => clearTimeout(timer)
-  }, [info, onClose])
+  }, [info, paused, onClose])
 
-  if (!info) return null
   const m = t.gen.meter
 
   return (
     <div className="pointer-events-none fixed inset-x-0 top-[4.75rem] z-40 flex justify-center px-4">
-      <div
-        role="status"
-        aria-live="polite"
-        className="animate-rise pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl border border-border bg-surface py-2.5 pr-2 pl-4 shadow-lift"
-      >
-        <p className="min-w-0 text-sm text-fg">
-          {m.toast.lead}{' '}
-          <strong className={cx('font-bold', LEVEL_TEXT[info.level])}>{m.levels[info.level]}</strong>
-          <span className="block font-mono text-xs text-fg-subtle tabular-nums">
-            {m.bits(info.bits)}
-          </span>
-        </p>
-        <button
-          type="button"
-          onClick={onDetails}
-          className="shrink-0 rounded-lg px-2.5 py-2 text-sm font-semibold text-accent-fg underline-offset-4 hover:underline"
-        >
-          {m.toast.details}
-        </button>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={m.toast.close}
-          title={m.toast.close}
-          className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-fg-subtle hover:bg-surface-2 hover:text-fg"
-        >
-          <CloseIcon className="size-4" />
-        </button>
+      {/* A região viva fica SEMPRE montada: uma região criada já com texto costuma não ser anunciada. */}
+      <div role="status" aria-live="polite" className="contents">
+        {info && (
+          <div
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            onFocus={() => setPaused(true)}
+            onBlur={() => setPaused(false)}
+            className="animate-rise pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl border border-border bg-surface py-2.5 pr-2 pl-4 shadow-lift"
+          >
+            <p className="min-w-0 text-sm text-fg">
+              {m.toast.lead}{' '}
+              <strong className={cx('font-bold', LEVEL_TEXT[info.level])}>
+                {m.levels[info.level]}
+              </strong>
+              <span className="block font-mono text-xs text-fg-subtle tabular-nums">
+                {Math.round(info.bits)} bits · {m.toast.note}
+              </span>
+            </p>
+            <button
+              type="button"
+              onClick={onDetails}
+              className="shrink-0 rounded-lg px-2.5 py-2 text-sm font-semibold text-accent-fg underline-offset-4 hover:underline"
+            >
+              {m.toast.details}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={m.toast.close}
+              title={m.toast.close}
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-fg-subtle hover:bg-surface-2 hover:text-fg"
+            >
+              <CloseIcon className="size-4" />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )

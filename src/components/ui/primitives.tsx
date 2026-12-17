@@ -19,7 +19,7 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost'
 
 const BUTTON_BASE =
   'inline-flex items-center justify-center gap-2 rounded-xl font-medium transition ' +
-  'disabled:cursor-not-allowed disabled:opacity-50 active:scale-[0.99]'
+  'disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 active:scale-[0.99]'
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
@@ -99,7 +99,7 @@ export function Field({ label, hint, error, trailing, id, ...props }: FieldProps
   const hintId = `${fieldId}-hint`
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <label htmlFor={fieldId} className="text-sm font-medium text-fg">
         {label}
       </label>
@@ -120,7 +120,11 @@ export function Field({ label, hint, error, trailing, id, ...props }: FieldProps
         {trailing}
       </div>
       {(error || hint) && (
-        <p id={hintId} className={cx('text-xs', error ? 'text-danger' : 'text-fg-subtle')}>
+        <p
+          id={hintId}
+          role={error ? 'alert' : undefined}
+          className={cx('text-xs', error ? 'text-danger' : 'text-fg-subtle')}
+        >
           {error ?? hint}
         </p>
       )}
@@ -188,14 +192,15 @@ export function Switch({
         onClick={() => onChange(!checked)}
         className={cx(
           'relative mt-0.5 h-7 w-12 shrink-0 rounded-full border transition disabled:opacity-50',
-          checked ? 'bg-signature border-transparent' : 'border-border-strong bg-surface-2',
+          checked ? 'bg-signature border-transparent' : 'border-field-border bg-surface-2',
         )}
       >
         {/* Posições em px: com a borda de 1px, frações do Tailwind deixariam o
             botão levemente fora de centro dentro da pista. */}
         <span
           className={cx(
-            'absolute top-[3px] size-5 rounded-full bg-white shadow transition-all',
+            'absolute top-[3px] size-5 rounded-full shadow transition-all',
+            checked ? 'bg-white' : 'bg-fg-subtle',
             checked ? 'left-[23px]' : 'left-[3px]',
           )}
         />

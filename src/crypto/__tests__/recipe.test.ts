@@ -70,6 +70,16 @@ describe('receita', () => {
     for (const fragment of invalid) expect(decodeRecipe(fragment), fragment).toBeNull()
   })
 
+  it('recusa zeros à esquerda e texto inválido (achado R-05)', () => {
+    for (const f of ['#v=1&s=x&n=0016', '#v=1&s=x&c=0000001', '#v=1&s=x&c=007']) {
+      expect(decodeRecipe(f), f).toBeNull()
+    }
+    for (const f of ['#v=1&s=%FF', '#v=1&s=x&u=%C0%AF', '#v=1&s=%ED%A0%80']) {
+      expect(decodeRecipe(f), f).toBeNull()
+    }
+    expect(decodeRecipe('#v=1&s=x.com&n=16&c=7')).not.toBeNull()
+  })
+
   it('não aceita chaves herdadas do protótipo como perfil de custo', () => {
     for (const k of ['toString', 'constructor', '__proto__', 'hasOwnProperty', 'valueOf']) {
       expect(decodeRecipe(`#v=1&s=x&k=${k}`), k).toBeNull()
@@ -94,5 +104,8 @@ describe('receita', () => {
     expect(isWeakRecipe(decodeRecipe('#v=1&s=x&n=8')!)).toBe(true)
     expect(isWeakRecipe(decodeRecipe('#v=1&s=x&n=16&k=fast')!)).toBe(true)
     expect(isWeakRecipe(decodeRecipe('#v=1&s=x&n=16')!)).toBe(false)
+    // 16 caracteres, mas só dígitos: 53 bits
+    expect(isWeakRecipe(decodeRecipe('#v=1&s=x&n=16&f=0010')!)).toBe(true)
+    expect(isWeakRecipe(decodeRecipe('#v=1&s=x&n=12&f=1000&x=1')!)).toBe(true)
   })
 })

@@ -360,12 +360,12 @@ Captura de tela, gravação, espelhamento, câmera, alguém olhando por cima do
 ombro. A senha revelada e — de forma mais duradoura — a **impressão digital**
 ficam expostas.
 
-A impressão digital merece atenção especial: ela não muda nunca, e vaza 24 bits
-de um hash rápido da senha-mestra. Uma foto tirada hoje serve para atacar as
-senhas derivadas ontem e amanhã, e acelera um ataque de dicionário por um fator
-da ordem de 10⁶.
+A impressão digital (o escudo ao lado do campo) merece atenção especial: ela não muda
+nunca e expõe 24 bits da senha-mestra completa. Por isso só é calculada **quando você
+toca no escudo**, some em 10 segundos e usa Argon2id (testar um palpite contra ela
+custa o mesmo que testar um palpite de senha no perfil padrão). Ainda assim, não a fotografe nem a compartilhe.
 
-→ [A conta completa, e como desligar](./bibliotecas/webcrypto-hmac/#6-para-quem-estuda-matemática-quanto-custa-exatamente)
+→ [A história e a conta da versão anterior (HMAC)](./bibliotecas/webcrypto-hmac/#6-para-quem-estuda-matemática-quanto-custa-exatamente)
 
 ### 8.5 O aparelho comprometido
 

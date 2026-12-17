@@ -15,9 +15,9 @@ Este arquivo é uma lista de constantes. É também o arquivo mais perigoso do
 projeto, e o cabeçalho dele avisa:
 
 > **ATENÇÃO:** tudo neste arquivo faz parte do contrato de reprodutibilidade.
-> Mudar qualquer valor aqui muda TODAS as senhas já geradas. Se um dia for
-> necessário evoluir o algoritmo, crie `dpgen:v2` em paralelo e deixe o v1
-> intacto — nunca edite o v1.
+> Mudar qualquer valor aqui muda TODAS as senhas já geradas. Evoluir o algoritmo
+> é uma decisão do dono do projeto e quebra toda senha existente: foi assim que o
+> `dpgen:v1` virou o `dpgen:v2` (2026-12-17), e o v1 foi descartado.
 
 ### O que ele define
 
@@ -245,16 +245,16 @@ disponível como verificação de sanidade.
 
 **[ver arquivo](../../src/crypto/fingerprint.ts)**
 
-Deriva três pares (forma, cor) dos seis primeiros bytes de um **Argon2id "fast" com
-sal próprio** (`fingerprintBytes` em `derive.ts`, executado no worker). A parte pura
+Deriva três pares (forma, cor) dos seis primeiros bytes de um **Argon2id no perfil
+padrão, com sal próprio** (`fingerprintBytes` em `derive.ts`, executado no worker). A parte pura
 (rótulo, paleta e `glyphsFromBytes`) fica aqui, sem `hash-wasm`, para o botão não
 puxar o WASM para o bundle principal.
 
 Na versão anterior a marca era um HMAC rápido recalculado a cada tecla, e a auditoria
 de segurança mostrou que isso permitia recuperar a mestra caractere a caractere a
 partir de um vídeo da digitação. Agora ela só aparece quando a pessoa toca no
-escudo, some em 10 s (ou ao mudar a mestra) e custa o mesmo que testar uma senha de
-verdade. Ainda são 24 bits visíveis da mestra completa: não fotografe nem
+escudo, some em 10 s (ou ao mudar a mestra) e custa o mesmo que testar um palpite de senha no perfil padrão (64 MiB, 3
+passagens). Ainda são 24 bits visíveis da mestra completa: não fotografe nem
 compartilhe.
 
 ---

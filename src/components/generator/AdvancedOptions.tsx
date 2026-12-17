@@ -115,7 +115,7 @@ export function AdvancedOptions({
               {t.gen.symbolSet.extended}
             </Chip>
           </div>
-          <p className="mt-2 font-mono text-xs break-all text-fg-subtle">
+          <p className="mt-2 font-mono text-xs break-words text-fg-subtle">
             {policy.symbolSet === 'limited'
               ? t.gen.symbolSet.limitedHint
               : policy.symbolSet === 'safe'

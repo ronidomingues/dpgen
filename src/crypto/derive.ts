@@ -15,7 +15,7 @@ import {
 } from './spec'
 import { buildSalt, normalizeSecret } from './salt'
 import { renderPassword } from './render'
-import { FINGERPRINT_BYTES, FINGERPRINT_LABEL } from './fingerprint'
+import { FINGERPRINT_BYTES, FINGERPRINT_COST, FINGERPRINT_LABEL } from './fingerprint'
 
 /** Erro de derivação com causa legível para a UI (ex.: WASM sem memória). */
 export class DerivationError extends Error {
@@ -27,17 +27,19 @@ export class DerivationError extends Error {
   }
 }
 
-function classify(error: unknown): DerivationError {
+export function classify(error: unknown): DerivationError {
   const message = error instanceof Error ? error.message : String(error)
-  if (error instanceof RangeError) {
-    return new DerivationError('input', message, { cause: error })
-  }
-  if (/memory|allocat|out of bounds|grow/i.test(message)) {
+  // A falha de alocação do WASM é um RangeError ("Invalid typed array length"): a checagem de
+  // memória vem ANTES da de entrada inválida, senão a pessoa lê a mensagem errada (QA-02).
+  if (/typed array length|memory|allocat|out of bounds|grow/i.test(message)) {
     return new DerivationError(
       'memory',
       'o navegador não conseguiu reservar a memória exigida pelo perfil de custo',
       { cause: error },
     )
+  }
+  if (error instanceof RangeError) {
+    return new DerivationError('input', message, { cause: error })
   }
   if (/wasm|WebAssembly|compile/i.test(message)) {
     return new DerivationError(
@@ -99,8 +101,8 @@ export async function generatePassword(input: DerivationInput): Promise<string> 
 }
 
 /**
- * Bytes da impressão digital da mestra: Argon2id "fast" com sal próprio (SHA-256
- * do rótulo). O custo é o de testar um palpite de mestra de verdade.
+ * Bytes da impressão digital da mestra: Argon2id no perfil padrão, com sal próprio
+ * (SHA-256 do rótulo). O custo é o de testar um palpite de mestra de verdade.
  */
 export async function fingerprintBytes(master: string): Promise<Uint8Array> {
   if (master.length === 0) throw new DerivationError('input', 'senha-mestra vazia')
@@ -112,7 +114,7 @@ export async function fingerprintBytes(master: string): Promise<Uint8Array> {
   } catch (error) {
     throw classify(error)
   }
-  const key = await deriveKey(master, salt, 'fast')
+  const key = await deriveKey(master, salt, FINGERPRINT_COST)
   try {
     return key.slice(0, FINGERPRINT_BYTES)
   } finally {

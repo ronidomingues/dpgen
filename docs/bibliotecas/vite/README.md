@@ -116,8 +116,8 @@ A política é rigorosa:
 ```
 default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self';
 font-src 'self'; img-src 'self' data:; connect-src 'self';
-worker-src 'self' blob:; manifest-src 'self'; base-uri 'none';
-form-action 'none'; frame-ancestors 'none'
+worker-src 'self'; manifest-src 'self'; base-uri 'none';
+form-action 'none'
 ```
 
 `default-src 'none'` significa: **nada é permitido, exceto o que for liberado

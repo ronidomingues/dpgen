@@ -51,7 +51,8 @@ A auditoria de segurança de 2026-12-17 mostrou que a versão anterior (HMAC rá
 recalculado a cada tecla) permitia a quem filmasse a tela recuperar a mestra
 caractere a caractere em segundos. Hoje a marca só é calculada **sob demanda**,
 nunca durante a digitação, e usa **Argon2id** com sal próprio, então testar um
-palpite contra ela custa o mesmo que testar uma senha real. Resta o custo de
+palpite contra ela custa o mesmo que testar um palpite de senha no perfil padrão
+(64 MiB, 3 passagens). Resta o custo de
 privacidade de 24 bits visíveis da mestra completa: não fotografe nem
 compartilhe a marca, e evite-a perto de câmeras.
 
@@ -104,8 +105,9 @@ action de terceiros o recebe), as dependências de produção são auditadas a c
 deploy e a proveniência do `dist/` é atestada
 (`gh attestation verify <arquivo> --repo ronidomingues/dpgen`, com um `gh`
 recente). O build é reprodutível: com `npm ci` e o Node do workflow, o mesmo commit
-gera o mesmo código e os mesmos mapas; só o nome com hash dos arquivos e um caminho
-virtual do PWA no `.map` variam com a profundidade do diretório do build.
+gera o mesmo código e os mesmos mapas; só variam, conforme a profundidade do diretório do build, o nome com hash do
+JavaScript (e, por consequência, o `index.html`, a `revision` do precache no `sw.js` e o
+`sw.js.map`) e um caminho virtual do PWA nos `.map`.
 
 ## Computação quântica
 

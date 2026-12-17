@@ -23,15 +23,15 @@ export function TopBar({
     // Fundo quase opaco por padrão; só afina onde backdrop-filter existe de
     // fato, senão o conteúdo da página atravessa a barra.
     <header className="sticky top-0 z-30 border-b border-border bg-bg/95 supports-[backdrop-filter]:bg-bg/75 supports-[backdrop-filter]:backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-5xl items-center gap-0.5 px-4 sm:gap-2">
-        <a href="#gerador" className="mr-auto flex min-w-0 items-center gap-2.5">
+      <div className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center gap-0.5 px-3 py-1 sm:gap-2 sm:px-4">
+        <a href="#gerador" className="mr-auto flex min-w-0 items-center gap-1.5 min-[360px]:gap-2.5">
           {/* Símbolo da marca: Λ sobre ▬▮ (prompt ativo). O cursor violeta pisca. */}
-          <BrandMark className="size-9 shrink-0" />
+          <BrandMark aria-hidden="true" className="size-8 shrink-0 min-[360px]:size-9" />
           <span className="min-w-0">
             <span className="block truncate font-mono text-base font-extrabold tracking-tight text-fg">
               dpgen<span className="cursor-blink ml-0.5 inline-block h-[0.9em] w-[0.5em] translate-y-[0.12em] rounded-[1px] bg-accent" aria-hidden="true" />
             </span>
-            <span className="hidden truncate text-xs text-fg-subtle sm:block">
+            <span className="hidden truncate text-xs text-fg-subtle lg:block">
               {t.brand.tagline}
             </span>
           </span>
@@ -69,7 +69,7 @@ export function TopBar({
         </button>
 
         {/* Telas largas: links direto na barra. Estreitas: menu "Mais". */}
-        <nav className="hidden items-center md:flex">
+        <nav className="hidden items-center lg:flex">
           {[
             { href: SPEC_URL, label: t.topbar.spec },
             { href: LICENSE_URL, label: t.footer.license },
@@ -79,13 +79,13 @@ export function TopBar({
               href={link.href}
               target="_blank"
               rel="noreferrer noopener"
-              className="inline-flex h-11 items-center rounded-xl px-3 text-sm font-medium text-fg-muted transition hover:bg-surface-2 hover:text-fg"
+              className="inline-flex h-11 items-center rounded-xl px-3 text-sm font-medium whitespace-nowrap text-fg-muted transition hover:bg-surface-2 hover:text-fg"
             >
               {link.label}
             </a>
           ))}
         </nav>
-        <details ref={menuRef} className="relative md:hidden">
+        <details ref={menuRef} className="relative lg:hidden">
           <summary
             aria-label={t.topbar.menu}
             title={t.topbar.menu}

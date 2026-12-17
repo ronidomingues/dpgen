@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 
     <!-- Anti-clickjacking (a CSP em <meta> ignora frame-ancestors). Síncrono, antes do app. -->
-    <script src="./frame-guard.js"></script>
+    <script src="%BASE_URL%frame-guard.js"></script>
 
     <title>DPGen — gerador determinístico de senhas</title>
     <meta
@@ -18,8 +18,8 @@
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a12" />
     <meta name="color-scheme" content="dark light" />
 
-    <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
-    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%icons/favicon.svg" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon.png" />
 
     <!-- A abertura usa o wordmark em JetBrains Mono: pré-carrega para não piscar. -->
     <link
@@ -27,7 +27,7 @@
       as="font"
       type="font/woff2"
       crossorigin
-      href="./fonts/jetbrains-mono-latin-wght-normal.woff2"
+      href="%BASE_URL%fonts/jetbrains-mono-latin-wght-normal.woff2"
     />
 
     <!-- Sem crawler de rede: a página não depende de nada externo, mas também

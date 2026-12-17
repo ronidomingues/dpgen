@@ -263,6 +263,66 @@
       "expected": "jI$i>0k!,mgEY^9Q"
     },
     {
+      "name": "policy/simbolos-desligados-ignoram-o-conjunto",
+      "input": {
+        "master": "senha mestra com acentuação: ção ñ ü",
+        "service": "banco.com.br",
+        "login": "maria@example.com",
+        "counter": 1,
+        "policy": {
+          "length": 12,
+          "lower": true,
+          "upper": true,
+          "digits": true,
+          "symbols": false,
+          "symbolSet": "limited",
+          "excludeAmbiguous": true
+        },
+        "cost": "balanced"
+      },
+      "expected": "G9xz5CkjPmGt"
+    },
+    {
+      "name": "normalizacao/ponto-final-ideografico",
+      "input": {
+        "master": "correct horse battery staple",
+        "service": "github.com。",
+        "login": "roni",
+        "counter": 1,
+        "policy": {
+          "length": 16,
+          "lower": true,
+          "upper": true,
+          "digits": true,
+          "symbols": true,
+          "symbolSet": "safe",
+          "excludeAmbiguous": false
+        },
+        "cost": "fast"
+      },
+      "expected": "ZUN5Z2g]Y/heQvXe"
+    },
+    {
+      "name": "normalizacao/sem-ponto-final",
+      "input": {
+        "master": "correct horse battery staple",
+        "service": "github.com",
+        "login": "roni",
+        "counter": 1,
+        "policy": {
+          "length": 16,
+          "lower": true,
+          "upper": true,
+          "digits": true,
+          "symbols": true,
+          "symbolSet": "safe",
+          "excludeAmbiguous": false
+        },
+        "cost": "fast"
+      },
+      "expected": "ZUN5Z2g]Y/heQvXe"
+    },
+    {
       "name": "custom/6-ambiguos-fora",
       "input": {
         "master": "x",

@@ -41,7 +41,13 @@ export function ResultPanel({
       aria-live="polite"
     >
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-fg">{t.gen.result.title}</h3>
+        <h3
+          id="resultado-titulo"
+          tabIndex={-1}
+          className="text-sm font-semibold text-fg outline-none"
+        >
+          {t.gen.result.title}
+        </h3>
         <span className="text-xs text-fg-subtle tabular-nums">
           {t.gen.result.elapsed(elapsedMs)}
         </span>
@@ -82,6 +88,8 @@ export function ResultPanel({
           variant="primary"
           className="flex-1"
           onClick={() => void passwordClipboard.copy(password)}
+          // Senha desatualizada (os parâmetros mudaram): não se copia a senha errada sem querer.
+          disabled={stale}
         >
           {passwordClipboard.state === 'copied' ? (
             <>

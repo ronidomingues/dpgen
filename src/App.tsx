@@ -20,6 +20,8 @@ function Page() {
   // Formato escolhido no gerador (alimenta a janela "Força") e aviso após gerar.
   const [policy, setPolicy] = useState<Policy>(DEFAULT_POLICY)
   const [toast, setToast] = useState<GeneratedInfo | null>(null)
+  // Vindo do aviso, a janela "Força" mostra o formato COM QUE a senha foi gerada (não o atual).
+  const [detailPolicy, setDetailPolicy] = useState<Policy | null>(null)
 
   const onGenerated = useCallback((used: Policy) => {
     const info = describeStrength(used)
@@ -36,13 +38,19 @@ function Page() {
         {t.topbar.skip}
       </a>
 
-      <TopBar onOpenAbout={about.show} onOpenStrength={strength.show} />
+      <TopBar
+        onOpenAbout={about.show}
+        onOpenStrength={() => {
+          setDetailPolicy(null)
+          strength.show()
+        }}
+      />
 
       <div className="mx-auto w-full max-w-5xl px-4">
         <main>
           <InstallBanner />
           <Hero />
-          <GeneratorCard onPolicyChange={setPolicy} onGenerated={onGenerated} />
+          <GeneratorCard onPolicyChange={setPolicy} onGenerated={onGenerated} onCleared={closeToast} />
         </main>
         <Footer />
       </div>
@@ -51,12 +59,13 @@ function Page() {
         info={toast}
         onClose={closeToast}
         onDetails={() => {
+          setDetailPolicy(toast?.policy ?? null)
           closeToast()
           strength.show()
         }}
       />
       <AboutDialog open={about.open} onClose={about.hide} />
-      <StrengthDialog open={strength.open} onClose={strength.hide} policy={policy} />
+      <StrengthDialog open={strength.open} onClose={strength.hide} policy={detailPolicy ?? policy} />
     </>
   )
 }

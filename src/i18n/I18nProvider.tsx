@@ -45,7 +45,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   // Leitores de tela e a hifenização do navegador dependem do lang correto.
   useEffect(() => {
     document.documentElement.lang = t.htmlLang
-  }, [t.htmlLang])
+    document.title = t.meta.title
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', t.meta.description)
+  }, [t.htmlLang, t.meta.title, t.meta.description])
 
   const toggleLocale = useCallback(() => {
     setLocale((current) => (current === 'pt' ? 'en' : 'pt'))

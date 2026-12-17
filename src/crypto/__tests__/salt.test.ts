@@ -119,6 +119,48 @@ describe('texto Unicode inválido', () => {
   })
 })
 
+describe('símbolos desligados (achado R-01)', () => {
+  it('o conjunto de símbolos escolhido NÃO muda o salt quando símbolos estão desligados', () => {
+    const base = { ...PRESETS.compat }
+    const a = policyTag({ ...base, symbolSet: 'safe' })
+    expect(policyTag({ ...base, symbolSet: 'limited' })).toBe(a)
+    expect(policyTag({ ...base, symbolSet: 'extended' })).toBe(a)
+    expect(hex(saltPreimage('a.com', 'x', 1, { ...base, symbolSet: 'limited' }))).toBe(
+      hex(saltPreimage('a.com', 'x', 1, { ...base, symbolSet: 'safe' })),
+    )
+  })
+
+  it('com símbolos ligados o conjunto continua mudando o salt', () => {
+    expect(policyTag({ ...PRESETS.standard, symbolSet: 'limited' })).not.toBe(
+      policyTag({ ...PRESETS.standard, symbolSet: 'safe' }),
+    )
+  })
+
+  it('recusa um conjunto de símbolos desconhecido', () => {
+    expect(() => assertValidPolicy({ ...DEFAULT_POLICY, symbolSet: 'bogus' as never })).toThrow(RangeError)
+  })
+})
+
+describe('serviço que some na normalização (achado R-03)', () => {
+  it('recusa ".", "..." e "…" em vez de gerar a senha do serviço vazio', () => {
+    for (const s of ['.', '...', '…', ' . ']) {
+      expect(() => saltPreimage(s, '', 1, PRESETS.standard), JSON.stringify(s)).toThrow(RangeError)
+    }
+  })
+
+  it('trata o ponto final ideográfico como ponto e é idempotente', () => {
+    expect(normalizeService('github.com。')).toBe('github.com')
+    expect(normalizeService('café.com。')).toBe('xn--caf-dma.com')
+    for (const v of ['github.com。', 'café.com。', 'CAFÉ.com.', 'ｗｗｗ.exemplo.com']) {
+      expect(normalizeService(normalizeService(v))).toBe(normalizeService(v))
+    }
+  })
+
+  it('não decodifica %41 dentro de um domínio internacional', () => {
+    expect(normalizeService('café%41.com')).not.toBe(normalizeService('café%61.com'))
+  })
+})
+
 describe('normalizeService', () => {
   it('remove o ponto final e põe domínio internacional em punycode', () => {
     expect(normalizeService('GitHub.com.')).toBe('github.com')

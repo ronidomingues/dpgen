@@ -22,6 +22,11 @@ export const en: Dictionary = {
     other: 'Open the browser menu and look for “Install” or “Add to Home screen”.',
   },
 
+  meta: {
+    title: 'DPGen — deterministic password generator',
+    description: 'DPGen (Deterministic Password Generator) produces the same strong password from the same inputs, using Argon2id in your browser. No vault, no server, no storage.',
+  },
+
   topbar: {
     theme: 'Toggle theme',
     lang: 'Toggle language',
@@ -36,6 +41,7 @@ export const en: Dictionary = {
     open: 'About',
     title: 'About DPGen',
     close: 'Close',
+    licenses: 'Third-party license notices (fonts, React, hash-wasm)',
     nav: 'Sections',
     tabs: ['How it works', 'Security', 'In practice', 'FAQ'],
   },
@@ -52,7 +58,7 @@ export const en: Dictionary = {
 
     master: {
       label: 'Master password',
-      placeholder: 'the only password you have to remember',
+      placeholder: 'the one you remember',
       hint: 'Pick something long and unique. If it leaks, every derived password leaks with it.',
       show: 'Show master password',
       hide: 'Hide master password',
@@ -71,21 +77,21 @@ export const en: Dictionary = {
       crack: {
         lead: 'Average time for an attacker to succeed:',
         instant: 'less than 1 second',
-        seconds: (n: string) => `${n} seconds`,
-        minutes: (n: string) => `${n} minutes`,
-        hours: (n: string) => `${n} hours`,
-        days: (n: string) => `${n} days`,
-        years: (n: string) => `${n} years`,
+        seconds: (n: string) => (n === '1' ? `1 second` : `${n} seconds`),
+        minutes: (n: string) => (n === '1' ? `1 minute` : `${n} minutes`),
+        hours: (n: string) => (n === '1' ? `1 hour` : `${n} hours`),
+        days: (n: string) => (n === '1' ? `1 day` : `${n} days`),
+        years: (n: string) => (n === '1' ? `1 year` : `${n} years`),
         universe: 'longer than the age of the universe',
         assumption: 'at 1 trillion guesses per second',
       },
       quantum: (bits: string) =>
-        `Against an ideal quantum attacker (Grover's algorithm): about ${bits} bits. In practice much less serious; see the explanation below.`,
+        `Against an ideal quantum computer (Grover): about ${bits} bits. A scenario still out of reach; see below.`,
       tip: (length: number, level: string) =>
         `To reach “${level}”, use at least ${length} characters.`,
       tipImpossible: 'Even at the maximum length, this format does not reach “Strong”. Enable more character types.',
       dialogNote: 'Calculated for the format chosen in the generator: change the format and the strength changes.',
-      toast: { lead: 'Your password is', details: 'See details', close: 'Dismiss' },
+      toast: { note: 'your master counts too', lead: 'Your password is', details: 'See details', close: 'Dismiss' },
       whatIs: 'What is entropy?',
       explain: {
         intro:
@@ -111,12 +117,17 @@ export const en: Dictionary = {
       },
     },
 
+    linkInvalid: 'This recipe link is invalid and was ignored. Ask whoever sent it for a new one.',
+
+    linkReplaced: (service: string) =>
+      `A link changed the service to “${service}” and the format. Check the fields before generating.`,
+
     linkWarning: 'These settings came from a link and produce a weaker password than the default (short, or with the Fast profile). Check them before using it on an important account.',
 
     fingerprint: {
       label: 'Fingerprint',
       check: 'Check the master password',
-      hint: 'The shield shows, for 10 seconds, three symbols that depend only on your master password. Memorize them: if they change, you mistyped it.',
+      hint: 'The shield checks that you typed your master correctly.',
       privacy: 'Do not photograph or share this mark.',
     },
 
@@ -152,7 +163,7 @@ export const en: Dictionary = {
       descriptions: {
         compat: '12 characters, no symbols — for picky sites',
         standard: '16 characters with symbols — good for almost everything',
-        long: '32 characters — maximum resistance',
+        long: '32 characters — for what must not leak',
         pin: '6 digits — padlocks, cards, lock screens',
         lowercase: '20 lowercase letters — easy to type on a TV',
       },
@@ -388,7 +399,7 @@ export const en: Dictionary = {
       },
       {
         q: 'What is the shield next to the master password for?',
-        a: 'It checks your master. If you mistype it, DPGen does not warn you: it silently generates a different password and you only find out at login. Tap the shield and, for 10 seconds, three symbols derived only from your master appear; if they are the usual ones, you typed it right. They only show when you ask, cost the same as testing a real password, and expose 24 bits of the whole master — so do not photograph or share them.',
+        a: 'It checks your master. If you mistype it, DPGen does not warn you: it silently generates a different password and you only find out at login. Tap the shield and, for 10 seconds, three symbols derived only from your master appear; if they are the usual ones, you typed it right. They only show when you ask, cost the same as testing a password guess at the default profile, and expose 24 bits of the whole master — so do not photograph or share them.',
       },
       {
         q: 'Does DPGen resist quantum computers?',
@@ -404,7 +415,7 @@ export const en: Dictionary = {
     license: 'MIT license',
     disclaimer:
       'Free software, provided as is, without warranty. Review the code before trusting it with your accounts.',
-    version: 'Version',
+    version: 'App',
     algorithm: 'Algorithm',
     role: 'Dev',
     by: 'by Andrada\'s Dev',

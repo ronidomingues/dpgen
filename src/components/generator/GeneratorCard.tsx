@@ -46,11 +46,14 @@ function signature(input: DerivationInput): string {
 export function GeneratorCard({
   onPolicyChange,
   onGenerated,
+  onCleared,
 }: {
   /** O formato escolhido mudou (alimenta a janela "Força"). */
   onPolicyChange?: (policy: Policy) => void
   /** Uma senha acabou de ser gerada com este formato (dispara o aviso de força). */
   onGenerated?: (policy: Policy) => void
+  /** "Limpar tudo": o aviso de força também deve sumir. */
+  onCleared?: () => void
 }) {
   const { t } = useI18n()
   const { status, result, error, derive, fingerprint, reset } = useDerivation()
@@ -59,6 +62,11 @@ export function GeneratorCard({
   const [service, setService] = useState('')
   const [login, setLogin] = useState('')
   const [counter, setCounter] = useState(1)
+  // Texto digitado no campo da versão: permite apagar o último dígito; o valor é fixado ao sair do campo.
+  const [counterText, setCounterText] = useState('1')
+  useEffect(() => setCounterText(String(counter)), [counter])
+  // Link de receita inválido (ignorado): a pessoa precisa saber.
+  const [linkInvalid, setLinkInvalid] = useState(false)
   const [policy, setPolicy] = useState<Policy>(DEFAULT_POLICY)
   const [cost, setCost] = useState<CostProfileId>(DEFAULT_COST_PROFILE)
 
@@ -67,10 +75,21 @@ export function GeneratorCard({
   const [touched, setTouched] = useState(false)
   // A receita veio de um link (e não de um clique do usuário): se for fraca, avisamos.
   const [fromLink, setFromLink] = useState(false)
+  // A marca da mestra está na tela: só então o aviso de privacidade ocupa espaço.
+  const [markShown, setMarkShown] = useState(false)
+  // Um link trocou o serviço (ou o formato) com a mestra já digitada: avisa, em vez de sobrescrever em silêncio.
+  const [linkReplaced, setLinkReplaced] = useState<string | null>(null)
 
   const derivedSignature = useRef<string | null>(null)
   const derivedPolicy = useRef<Policy>(policy)
   const masterRef = useRef<HTMLInputElement>(null)
+  const serviceRef = useRef<HTMLInputElement>(null)
+  // Último fragmento de receita aplicado: fechar uma janela (#sobre, #forca) volta o
+  // hash ao da receita, e reaplicá-la apagaria o que a pessoa editou depois.
+  const appliedHash = useRef<string | null>(null)
+  // Valores atuais, para o ouvinte de `hashchange` (criado uma vez) enxergar o estado de agora.
+  const latest = useRef({ master: '', service: '' })
+  latest.current = { master, service }
 
   // Uma receita no fragmento preenche tudo menos o segredo.
   //
@@ -80,9 +99,21 @@ export function GeneratorCard({
   // (#gerador, #faq) não são afetadas porque `decodeRecipe` devolve null para
   // qualquer fragmento que não seja uma receita.
   useEffect(() => {
-    function applyFromHash() {
-      const recipe = decodeRecipe(window.location.hash)
-      if (!recipe) return
+    function applyFromHash(initial = false) {
+      const hash = window.location.hash
+      if (hash === appliedHash.current) return
+      const recipe = decodeRecipe(hash)
+      if (!recipe) {
+        // Parece uma receita (#v=…) mas foi recusada: avisa, em vez de ignorar em silêncio.
+        if (/^#v=/.test(hash)) setLinkInvalid(true)
+        return
+      }
+      setLinkInvalid(false)
+      appliedHash.current = hash
+      const { master: typedMaster, service: typedService } = latest.current
+      const replacing =
+        !initial && (typedMaster.length > 0 || (typedService.trim() !== '' && typedService !== recipe.service))
+      setLinkReplaced(replacing ? recipe.service || '—' : null)
       setService(recipe.service)
       setLogin(recipe.login)
       setCounter(recipe.counter)
@@ -101,10 +132,23 @@ export function GeneratorCard({
       history.replaceState(null, '', window.location.pathname + window.location.hash)
       masterRef.current?.focus()
     }
+    // Voltar de uma página em cache (bfcache) não pode devolver a mestra digitada.
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted) {
+        setMaster('')
+        reset()
+      }
+    }
+    const onHashChange = () => applyFromHash()
     applyFromShare()
-    applyFromHash()
-    window.addEventListener('hashchange', applyFromHash)
-    return () => window.removeEventListener('hashchange', applyFromHash)
+    applyFromHash(true)
+    window.addEventListener('hashchange', onHashChange)
+    window.addEventListener('pageshow', onPageShow)
+    return () => {
+      window.removeEventListener('hashchange', onHashChange)
+      window.removeEventListener('pageshow', onPageShow)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `reset` é estável
   }, [])
 
   useEffect(() => {
@@ -113,7 +157,14 @@ export function GeneratorCard({
 
   // Senha nova: avisa a força do formato com que ela foi gerada (nunca a senha).
   useEffect(() => {
-    if (result) onGenerated?.(derivedPolicy.current)
+    if (!result) return
+    onGenerated?.(derivedPolicy.current)
+    // No celular o resultado nasce abaixo da dobra: traz para a tela e leva o foco do
+    // teclado/leitor de tela até ele (o botão não é mais `disabled`, então não se perde).
+    const title = document.getElementById('resultado-titulo')
+    title?.focus({ preventScroll: true })
+    // Centraliza o painel inteiro: a barra fixa "Gerar senha" cobre a base da tela no celular.
+    title?.closest('section')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }, [result, onGenerated])
 
   const input: DerivationInput = useMemo(
@@ -130,11 +181,25 @@ export function GeneratorCard({
   const stale = result !== null && derivedSignature.current !== signature(input)
 
   function handleSubmit() {
+    if (status === 'working') return // `aria-disabled` em vez de `disabled`: o foco não se perde
     setTouched(true)
-    if (!canSubmit) return
+    if (!canSubmit) {
+      // Leva o foco ao primeiro campo que falta (WCAG 3.3.1/2.4.3).
+      if (master.length === 0) masterRef.current?.focus()
+      else serviceRef.current?.focus()
+      return
+    }
     derivedSignature.current = signature(input)
     derivedPolicy.current = policy
     derive(input)
+  }
+
+  /** Enter em qualquer campo gera a senha (os campos não estão num <form>). */
+  function submitOnEnter(event: React.KeyboardEvent) {
+    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+      event.preventDefault()
+      handleSubmit()
+    }
   }
 
   function applyPreset(id: PresetId) {
@@ -152,6 +217,11 @@ export function GeneratorCard({
     setShowMaster(false)
     setTouched(false)
     setFromLink(false)
+    setLinkReplaced(null)
+    setLinkInvalid(false)
+    setAdvancedOpen(false)
+    onCleared?.()
+    appliedHash.current = null
     derivedSignature.current = null
     reset()
     // Um fragmento de receita deixado na barra de endereços reapareceria ao
@@ -181,6 +251,7 @@ export function GeneratorCard({
           error={masterError}
           type={showMaster ? 'text' : 'password'}
           value={master}
+          onKeyDown={submitOnEnter}
           onChange={(event) => setMaster(event.target.value)}
           autoComplete="off"
           autoCapitalize="off"
@@ -191,7 +262,7 @@ export function GeneratorCard({
           data-bwignore="true"
           trailing={
             <div className="flex items-center gap-1">
-              <FingerprintCheck master={master} request={fingerprint} />
+              <FingerprintCheck master={master} request={fingerprint} onShownChange={setMarkShown} />
               <IconButton
                 label={showMaster ? t.gen.master.hide : t.gen.master.show}
                 onClick={() => setShowMaster((value) => !value)}
@@ -206,6 +277,26 @@ export function GeneratorCard({
           }
         />
 
+        {linkInvalid && (
+          <p
+            role="alert"
+            className="flex items-start gap-2 rounded-xl border border-warn/50 bg-warn/10 p-3 text-sm text-fg"
+          >
+            <AlertIcon className="mt-0.5 size-4 shrink-0 text-warn" />
+            {t.gen.linkInvalid}
+          </p>
+        )}
+
+        {linkReplaced !== null && (
+          <p
+            role="alert"
+            className="flex items-start gap-2 rounded-xl border border-warn/50 bg-warn/10 p-3 text-sm text-fg"
+          >
+            <AlertIcon className="mt-0.5 size-4 shrink-0 text-warn" />
+            {t.gen.linkReplaced(linkReplaced)}
+          </p>
+        )}
+
         {fromLink && isWeakRecipe({ service, login, counter, policy, cost }) && (
           <p
             role="alert"
@@ -217,18 +308,21 @@ export function GeneratorCard({
         )}
 
         <p className="-mt-2 text-xs text-fg-subtle">
-          {t.gen.fingerprint.hint} <span className="text-warn">{t.gen.fingerprint.privacy}</span>
+          {t.gen.fingerprint.hint}{' '}
+          {markShown && <span className="text-warn">{t.gen.fingerprint.privacy}</span>}
         </p>
 
         {/* Serviço e login são curtos: lado a lado a partir do tablet, para o
             cartão não virar uma coluna interminável em telas largas. */}
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field
+            ref={serviceRef}
             label={t.gen.service.label}
             placeholder={t.gen.service.placeholder}
             hint={t.gen.service.hint}
             error={serviceError}
             value={service}
+            onKeyDown={submitOnEnter}
             onChange={(event) => setService(event.target.value)}
             type="text"
             inputMode="url"
@@ -243,6 +337,7 @@ export function GeneratorCard({
             placeholder={t.gen.login.placeholder}
             hint={t.gen.login.hint}
             value={login}
+            onKeyDown={submitOnEnter}
             onChange={(event) => setLogin(event.target.value)}
             type="text"
             inputMode="email"
@@ -259,7 +354,7 @@ export function GeneratorCard({
           <label htmlFor="ard-counter" className="text-sm font-medium text-fg">
             {t.gen.counter.label}
           </label>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <IconButton
               label={t.gen.counter.decrease}
               disabled={counter <= MIN_COUNTER}
@@ -274,13 +369,15 @@ export function GeneratorCard({
               inputMode="numeric"
               min={MIN_COUNTER}
               max={MAX_COUNTER}
-              value={counter}
+              value={counterText}
               onChange={(event) => {
+                setCounterText(event.target.value)
                 const parsed = Number.parseInt(event.target.value, 10)
-                if (Number.isFinite(parsed)) {
-                  setCounter(Math.min(MAX_COUNTER, Math.max(MIN_COUNTER, parsed)))
+                if (Number.isFinite(parsed) && parsed >= MIN_COUNTER && parsed <= MAX_COUNTER) {
+                  setCounter(parsed)
                 }
               }}
+              onBlur={() => setCounterText(String(counter))}
               className="h-11 w-20 rounded-xl border border-field-border bg-surface text-center font-mono text-base text-fg tabular-nums outline-none focus:border-focus focus:ring-2 focus:ring-focus/30"
             />
             <IconButton
@@ -337,14 +434,14 @@ export function GeneratorCard({
       {/* No celular a ação principal fica grudada na base da viewport enquanto
           o cartão rola — o polegar sempre alcança "Gerar". Em telas maiores o
           cartão inteiro cabe na tela, e uma barra fixa só cobriria campos. */}
-      <div className="sticky bottom-0 z-10 -mx-4 mt-4 border-t border-border bg-surface/95 px-4 py-3 supports-[backdrop-filter]:bg-surface/80 supports-[backdrop-filter]:backdrop-blur-xl sm:static sm:-mx-6 sm:border-t-0 sm:bg-transparent sm:supports-[backdrop-filter]:bg-transparent sm:px-6 sm:backdrop-blur-none">
-        <div className="flex gap-2">
+      <div className="sticky bottom-0 z-10 -mx-4 mt-4 border-t border-border bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] supports-[backdrop-filter]:bg-surface/80 supports-[backdrop-filter]:backdrop-blur-xl sm:static sm:-mx-6 sm:border-t-0 sm:bg-transparent sm:supports-[backdrop-filter]:bg-transparent sm:px-6 sm:backdrop-blur-none">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="primary"
             size="lg"
             className="flex-1"
             onClick={handleSubmit}
-            disabled={status === 'working'}
+            aria-disabled={status === 'working'}
             aria-busy={status === 'working'}
           >
             <KeyIcon className="size-5" />
