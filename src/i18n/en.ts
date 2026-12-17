@@ -28,6 +28,7 @@ export const en: Dictionary = {
     source: 'Source code on GitHub',
     spec: 'Specification',
     menu: 'More links',
+    strength: 'Strength',
     skip: 'Skip to the generator',
   },
 
@@ -81,6 +82,8 @@ export const en: Dictionary = {
       tip: (length: number, level: string) =>
         `To reach “${level}”, use at least ${length} characters.`,
       tipImpossible: 'Even at the maximum length, this format does not reach “Strong”. Enable more character types.',
+      dialogNote: 'Calculated for the format chosen in the generator: change the format and the strength changes.',
+      toast: { lead: 'Your password is', details: 'See details', close: 'Dismiss' },
       whatIs: 'What is entropy?',
       explain: {
         intro:

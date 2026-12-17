@@ -36,9 +36,17 @@ const TICKS = TICK_BITS.map((bits) => (bits / METER_MAX_BITS) * 100)
  * e um adendo expansível que explica o que é entropia e o que ela NÃO diz.
  * Mede a senha GERADA, não a senha-mestra (o adendo avisa isso).
  */
-export function EntropyMeter({ policy }: { policy: Policy }) {
+export function EntropyMeter({
+  policy,
+  defaultOpen = false,
+  showTitle = true,
+}: {
+  policy: Policy
+  defaultOpen?: boolean
+  showTitle?: boolean
+}) {
   const { t, locale } = useI18n()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(defaultOpen)
 
   let bits: number
   try {
@@ -72,10 +80,13 @@ export function EntropyMeter({ policy }: { policy: Policy }) {
       className="rounded-2xl border border-border bg-surface-2/50 p-4"
     >
       <div className="mb-2 flex items-baseline justify-between gap-2">
-        <h3 id="medidor-titulo" className="text-sm font-semibold text-fg">
+        <h3
+          id="medidor-titulo"
+          className={cx('text-sm font-semibold text-fg', !showTitle && 'sr-only')}
+        >
           {m.title}
         </h3>
-        <span className={cx('text-sm font-bold', style.text)}>{m.levels[level]}</span>
+        <span className={cx('ml-auto text-sm font-bold', style.text)}>{m.levels[level]}</span>
       </div>
 
       <div

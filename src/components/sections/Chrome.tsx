@@ -4,9 +4,15 @@ import { useTheme } from '../../hooks/useTheme'
 import { useInstall } from '../../hooks/useInstall'
 import { LICENSE_URL, REPO_URL, SPEC_URL } from '../../config'
 import { IconButton } from '../ui/primitives'
-import { BrandMark, DownloadIcon, GithubIcon, InfoIcon, MenuIcon, MoonIcon, SunIcon } from '../ui/icons'
+import { BrandMark, DownloadIcon, GaugeIcon, GithubIcon, InfoIcon, MenuIcon, MoonIcon, SunIcon } from '../ui/icons'
 
-export function TopBar({ onOpenAbout }: { onOpenAbout: () => void }) {
+export function TopBar({
+  onOpenAbout,
+  onOpenStrength,
+}: {
+  onOpenAbout: () => void
+  onOpenStrength: () => void
+}) {
   const { t, locale, toggleLocale } = useI18n()
   const { theme, toggleTheme } = useTheme()
   const install = useInstall()
@@ -35,12 +41,22 @@ export function TopBar({ onOpenAbout }: { onOpenAbout: () => void }) {
           <button
             type="button"
             onClick={() => void install.install()}
-            className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-signature px-3 text-sm font-semibold transition hover:shadow-glow"
+            className="hidden h-11 items-center gap-1.5 rounded-xl bg-signature sm:inline-flex px-3 text-sm font-semibold transition hover:shadow-glow"
           >
             <DownloadIcon className="size-5" />
             <span>{t.install.navAction}</span>
           </button>
         )}
+
+        <button
+          type="button"
+          onClick={onOpenStrength}
+          className="inline-flex h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-medium text-fg-muted transition hover:bg-surface-2 hover:text-fg"
+        >
+          <GaugeIcon className="size-5" />
+          <span className="hidden sm:inline">{t.topbar.strength}</span>
+          <span className="sr-only sm:hidden">{t.topbar.strength}</span>
+        </button>
 
         <button
           type="button"
@@ -78,8 +94,23 @@ export function TopBar({ onOpenAbout }: { onOpenAbout: () => void }) {
             <MenuIcon className="size-5" />
           </summary>
           <div className="absolute right-0 z-40 mt-2 flex w-56 flex-col rounded-xl border border-border bg-surface p-1 shadow-lift">
+            {/* No celular o convite de instalação mora aqui (a barra já está cheia). */}
+            {install.showNavButton && (
+              <button
+                type="button"
+                onClick={() => {
+                  closeMenu()
+                  void install.install()
+                }}
+                className="flex items-center gap-2 rounded-lg px-3 py-3 text-left text-sm font-semibold text-fg transition hover:bg-surface-2 sm:hidden"
+              >
+                <DownloadIcon className="size-4" />
+                {t.install.action}
+              </button>
+            )}
             {[
               { href: SPEC_URL, label: t.topbar.spec },
+              { href: REPO_URL, label: t.footer.code },
               { href: LICENSE_URL, label: t.footer.license },
             ].map((link) => (
               <a
@@ -116,7 +147,7 @@ export function TopBar({ onOpenAbout }: { onOpenAbout: () => void }) {
           rel="noreferrer noopener"
           aria-label={t.topbar.source}
           title={t.topbar.source}
-          className="inline-flex size-11 items-center justify-center rounded-xl text-fg-muted transition hover:bg-surface-2 hover:text-fg"
+          className="hidden size-11 items-center justify-center rounded-xl text-fg-muted transition hover:bg-surface-2 hover:text-fg sm:inline-flex"
         >
           <GithubIcon className="size-5" />
         </a>

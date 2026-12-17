@@ -476,22 +476,30 @@ o conjunto encolhe a 70% e some (550–700 ms).
   estiver dentro de um quadro e mostra só um link para abrir numa aba.
 - **Entropia exata** (`entropyBits`): por inclusão–exclusão, em vez da fórmula otimista.
 
-## Medidor de entropia
+## Força da senha (medidor de entropia)
 
-`generator/EntropyMeter.tsx`, sempre visível no cartão (fora das opções avançadas) e
-reativo ao formato escolhido: não precisa gerar a senha para ver a força. Mostra:
+Para não carregar a tela principal de informação, o medidor **não fica mais no cartão
+do gerador**. Ele vive numa janela aberta pelo botão **Força** da navbar
+(`sections/Strength.tsx`, hash `#forca`, ligada ao histórico como o "Sobre" por
+`hooks/useHashDialog.ts`; as duas janelas usam o `ui/Modal.tsx`).
 
-- a barra de 0 a 128 bits, com marcas nos cortes de 60, 80 e 110 bits, a faixa
-  (Fraca, Razoável, Forte, Excelente) e o `role="meter"` para leitores de tela;
-- os bits e o **tempo médio de ataque** (`crackTime`, em `crypto/strength.ts`):
-  2^(bits−1) tentativas a 1 trilhão por segundo, dito na própria tela como hipótese;
-- uma **dica** quando a força é menor que "Forte": o menor comprimento que a alcança
-  (`minLengthFor`) ou o aviso de que o formato não chega lá;
-- o adendo expansível **"O que é entropia?"**: o que é um bit, como a conta usa o
-  formato (e quantos bits cada caractere acrescenta, `bitsPerExtraChar`), como ler a
-  escala e **o que a entropia não diz** (mede a senha gerada, não a mestra; não protege
-  de phishing nem de site que guarda senha mal; a estimativa é comparação, não
-  garantia).
+- **Aviso após gerar** (`StrengthToast`): quando uma senha é gerada aparece, por 8 s,
+  "Sua senha é **Forte** · 104 bits de entropia" com o botão **Ver detalhes**. Recebe só
+  o formato usado (`describeStrength(policy)`), **nunca a senha**.
+- **Janela Força** (`StrengthDialog` → `generator/EntropyMeter.tsx`): calculada para o
+  formato escolhido no gerador naquele momento (o `GeneratorCard` avisa o formato por
+  `onPolicyChange`). Mostra a barra de 0 a 128 bits com marcas em 60, 80 e 110 (com
+  `role="meter"`), os bits, o **tempo médio de ataque** (`crackTime`, em
+  `crypto/strength.ts`: 2^(bits−1) tentativas a 1 trilhão por segundo, dito na tela como
+  hipótese), uma **dica** quando a força é menor que "Forte" (`minLengthFor`) e o adendo
+  **"O que é entropia?"**, já aberto: o que é um bit, quantos bits cada caractere soma
+  (`bitsPerExtraChar`), como ler a escala e **o que a entropia não diz** (mede a senha
+  gerada, não a mestra; não protege de phishing nem de site que guarda senha mal; a
+  estimativa é comparação, não garantia).
+- O medidor só é montado com a janela aberta, então o adendo reabre expandido.
 
-A conta é a de `entropyBits` (exata, por inclusão–exclusão). O mini-medidor que existia
-no painel do resultado foi removido, para não haver dois indicadores.
+A conta é a de `entropyBits` (exata, por inclusão–exclusão).
+
+**Navbar no celular.** Para caber o botão Força, o GitHub e o "Instalar app" passam para
+o menu "Mais" abaixo de `sm`.
+

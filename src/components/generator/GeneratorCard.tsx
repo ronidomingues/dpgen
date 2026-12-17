@@ -29,7 +29,6 @@ import {
 } from '../ui/icons'
 import { FingerprintCheck } from './Fingerprint'
 import { AdvancedOptions } from './AdvancedOptions'
-import { EntropyMeter } from './EntropyMeter'
 import { ResultPanel } from './ResultPanel'
 
 /** Assinatura das entradas — usada só para detectar que o resultado ficou velho. */
@@ -44,7 +43,15 @@ function signature(input: DerivationInput): string {
   ].join('\u0000')
 }
 
-export function GeneratorCard() {
+export function GeneratorCard({
+  onPolicyChange,
+  onGenerated,
+}: {
+  /** O formato escolhido mudou (alimenta a janela "Força"). */
+  onPolicyChange?: (policy: Policy) => void
+  /** Uma senha acabou de ser gerada com este formato (dispara o aviso de força). */
+  onGenerated?: (policy: Policy) => void
+}) {
   const { t } = useI18n()
   const { status, result, error, derive, fingerprint, reset } = useDerivation()
 
@@ -62,6 +69,7 @@ export function GeneratorCard() {
   const [fromLink, setFromLink] = useState(false)
 
   const derivedSignature = useRef<string | null>(null)
+  const derivedPolicy = useRef<Policy>(policy)
   const masterRef = useRef<HTMLInputElement>(null)
 
   // Uma receita no fragmento preenche tudo menos o segredo.
@@ -99,6 +107,15 @@ export function GeneratorCard() {
     return () => window.removeEventListener('hashchange', applyFromHash)
   }, [])
 
+  useEffect(() => {
+    onPolicyChange?.(policy)
+  }, [policy, onPolicyChange])
+
+  // Senha nova: avisa a força do formato com que ela foi gerada (nunca a senha).
+  useEffect(() => {
+    if (result) onGenerated?.(derivedPolicy.current)
+  }, [result, onGenerated])
+
   const input: DerivationInput = useMemo(
     () => ({ master, service, login, counter, policy, cost }),
     [master, service, login, counter, policy, cost],
@@ -116,6 +133,7 @@ export function GeneratorCard() {
     setTouched(true)
     if (!canSubmit) return
     derivedSignature.current = signature(input)
+    derivedPolicy.current = policy
     derive(input)
   }
 
@@ -298,9 +316,6 @@ export function GeneratorCard() {
           </p>
         </div>
         </div>
-
-        {/* O medidor fica fora das opções avançadas: a força é sempre visível. */}
-        <EntropyMeter policy={policy} />
 
         <Disclosure
           open={advancedOpen}

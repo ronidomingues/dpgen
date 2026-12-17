@@ -165,6 +165,14 @@ export const ShareIcon = (p: IconProps) => (
   </Icon>
 )
 
+export const GaugeIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4.5 16.5a7.5 7.5 0 1 1 15 0" />
+    <path d="M12 16.5 15.2 11" />
+    <path d="M4 19.5h16" />
+  </Icon>
+)
+
 export const CloseIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M6 6l12 12M18 6 6 18" />

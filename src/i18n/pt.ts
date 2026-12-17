@@ -26,6 +26,7 @@ export const pt = {
     source: 'Código-fonte no GitHub',
     spec: 'Especificação',
     menu: 'Mais links',
+    strength: 'Força',
     skip: 'Pular para o gerador',
   },
 
@@ -79,6 +80,8 @@ export const pt = {
       tip: (length: number, level: string) =>
         `Para chegar a “${level}”, use pelo menos ${length} caracteres.`,
       tipImpossible: 'Mesmo no comprimento máximo, este formato não chega a “Forte”. Habilite mais tipos de caracteres.',
+      dialogNote: 'Calculado para o formato escolhido no gerador: mude o formato e a força muda.',
+      toast: { lead: 'Sua senha é', details: 'Ver detalhes', close: 'Fechar aviso' },
       whatIs: 'O que é entropia?',
       explain: {
         intro:
