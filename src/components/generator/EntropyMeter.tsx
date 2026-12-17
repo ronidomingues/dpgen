@@ -7,6 +7,7 @@ import {
   crackTime,
   METER_MAX_BITS,
   minLengthFor,
+  quantumBits,
   STRENGTH_BITS,
   strengthOf,
   type Strength,
@@ -135,6 +136,10 @@ export function EntropyMeter({
         {m.crack.lead} <strong className="text-fg">{crack}</strong> ({m.crack.assumption}).
       </p>
 
+      <p className="mt-1 text-xs leading-relaxed text-fg-muted">
+        {m.quantum(String(Math.round(quantumBits(bits))))}
+      </p>
+
       {bits < STRENGTH_BITS.good && (
         <p className="mt-2 text-xs text-warn">
           {goodLength !== null ? m.tip(goodLength, levelName) : m.tipImpossible}
@@ -169,6 +174,11 @@ export function EntropyMeter({
               </li>
             ))}
           </ul>
+
+          <h4 className="mt-1 text-xs font-semibold tracking-[0.12em] text-fg uppercase">
+            {m.explain.quantumTitle}
+          </h4>
+          <p className="border-l-2 border-focus pl-3 text-xs">{m.explain.quantum}</p>
 
           <h4 className="mt-1 text-xs font-semibold tracking-[0.12em] text-fg uppercase">
             {m.explain.limitsTitle}

@@ -6,6 +6,7 @@ import {
   crackTime,
   METER_MAX_BITS,
   minLengthFor,
+  quantumBits,
   STRENGTH_BITS,
   strengthOf,
 } from '../strength'
@@ -56,6 +57,13 @@ describe('minLengthFor', () => {
   it('é null quando já atinge ou quando é impossível', () => {
     expect(minLengthFor(PRESETS.long, 80)).toBeNull()
     expect(minLengthFor(PRESETS.pin, 400)).toBeNull()
+  })
+})
+
+describe('quantumBits', () => {
+  it('é metade dos bits clássicos (Grover)', () => {
+    expect(quantumBits(104)).toBe(52)
+    expect(quantumBits(entropyBits(PRESETS.long))).toBeGreaterThan(100)
   })
 })
 

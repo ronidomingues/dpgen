@@ -79,6 +79,8 @@ export const en: Dictionary = {
         universe: 'longer than the age of the universe',
         assumption: 'at 1 trillion guesses per second',
       },
+      quantum: (bits: string) =>
+        `Against an ideal quantum attacker (Grover's algorithm): about ${bits} bits. In practice much less serious; see the explanation below.`,
       tip: (length: number, level: string) =>
         `To reach “${level}”, use at least ${length} characters.`,
       tipImpossible: 'Even at the maximum length, this format does not reach “Strong”. Enable more character types.',
@@ -97,6 +99,9 @@ export const en: Dictionary = {
           { range: '80 to 109 bits', name: 'Strong', text: 'Suitable for most accounts, including email and banking.' },
           { range: '110 bits or more', name: 'Excellent', text: 'Beyond any known brute-force attack. For what must not leak.' },
         ],
+        quantumTitle: 'What about quantum computers?',
+        quantum:
+          'DPGen only uses Argon2id and SHA-256, which resist them. The only known quantum gain against these (Grover\'s algorithm) halves the bits, and in practice it is much smaller: each guess would need to run Argon2id (64 MiB) inside a quantum circuit, and this attack does not parallelize well. Today that is not feasible. For anything that must last decades, use the Long format (32 characters, over 200 bits) and a long master password.',
         limitsTitle: 'What it does not tell you',
         limits: [
           'It measures the generated password, not your master password. The real security of your accounts is that of the weakest link: with a weak master, someone who discovers one generated password can try to guess the master. Argon2id makes each guess more expensive, but does not turn a weak master into a strong one.',
@@ -343,6 +348,10 @@ export const en: Dictionary = {
         title: 'Store the recipe, not the password',
         body: 'Write down service, login, version and format on paper or in a note. None of it is secret, and it is enough to regenerate everything.',
       },
+      {
+        title: 'Must it last decades?',
+        body: 'Use the Long format (32 characters, over 200 bits) and a long master password. It also covers the still-distant scenario of quantum computers.',
+      },
     ],
   },
 
@@ -380,6 +389,10 @@ export const en: Dictionary = {
       {
         q: 'What is the shield next to the master password for?',
         a: 'It checks your master. If you mistype it, DPGen does not warn you: it silently generates a different password and you only find out at login. Tap the shield and, for 10 seconds, three symbols derived only from your master appear; if they are the usual ones, you typed it right. They only show when you ask, cost the same as testing a real password, and expose 24 bits of the whole master — so do not photograph or share them.',
+      },
+      {
+        q: 'Does DPGen resist quantum computers?',
+        a: 'As far as it depends on DPGen, yes. It uses no public-key cryptography (what Shor\'s algorithm breaks): only Argon2id and SHA-256. Against Grover\'s algorithm, a 104-bit password is equivalent, in the theoretical worst case, to about 52 bits, but that attack does not parallelize well and would need to run Argon2id inside a quantum circuit, which is not feasible today. The weakest link is still your master password. For anything that must last decades, use the Long format. The connection to the site and the project\'s signatures depend on external standards that are still migrating to post-quantum algorithms; SECURITY.md tracks this.',
       },
     ],
   },

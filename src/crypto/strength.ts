@@ -63,6 +63,15 @@ export function minLengthFor(policy: Policy, targetBits: number): number | null 
   return null
 }
 
+/**
+ * Força teórica contra um atacante quântico IDEAL (algoritmo de Grover): metade dos
+ * bits. É um piso pessimista: o Grover não se paraleliza bem e cada palpite exigiria
+ * rodar o Argon2id (64 MiB) num circuito quântico, o que hoje é inviável.
+ */
+export function quantumBits(bits: number): number {
+  return bits / 2
+}
+
 /** Bits que cada caractere a mais acrescenta, com a política atual. */
 export function bitsPerExtraChar(policy: Policy): number | null {
   if (policy.length >= MAX_LENGTH) return null

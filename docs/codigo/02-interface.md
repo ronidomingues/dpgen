@@ -503,3 +503,14 @@ A conta é a de `entropyBits` (exata, por inclusão–exclusão).
 **Navbar no celular.** Para caber o botão Força, o GitHub e o "Instalar app" passam para
 o menu "Mais" abaixo de `sm`.
 
+
+## Computação quântica na interface
+
+- **Janela Força:** uma linha logo abaixo do tempo de ataque mostra a força "contra um
+  atacante quântico ideal (Grover)", que é `quantumBits(bits) = bits / 2`
+  (`crypto/strength.ts`). Na explicação "O que é entropia?" há a seção **"E os
+  computadores quânticos?"**, com o porquê de na prática ser bem menos grave.
+- **Sobre → Perguntas:** "O DPGen resiste a computadores quânticos?".
+- **Sobre → Na prática:** a dica "Precisa durar décadas?" recomenda o formato Longa.
+- O raciocínio completo e as exposições fora do DPGen (TLS, assinaturas) estão em
+  `SECURITY.md`, seção "Computação quântica".

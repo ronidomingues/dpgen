@@ -77,6 +77,8 @@ export const pt = {
         universe: 'mais que a idade do universo',
         assumption: 'a 1 trilhão de tentativas por segundo',
       },
+      quantum: (bits: string) =>
+        `Contra um atacante quântico ideal (algoritmo de Grover): cerca de ${bits} bits. Na prática, muito menos grave; veja a explicação abaixo.`,
       tip: (length: number, level: string) =>
         `Para chegar a “${level}”, use pelo menos ${length} caracteres.`,
       tipImpossible: 'Mesmo no comprimento máximo, este formato não chega a “Forte”. Habilite mais tipos de caracteres.',
@@ -95,6 +97,9 @@ export const pt = {
           { range: '80 a 109 bits', name: 'Forte', text: 'Adequada para a maioria das contas, inclusive e-mail e banco.' },
           { range: '110 bits ou mais', name: 'Excelente', text: 'Além de qualquer ataque de força bruta conhecido. Para o que não pode vazar.' },
         ],
+        quantumTitle: 'E os computadores quânticos?',
+        quantum:
+          'O DPGen só usa Argon2id e SHA-256, que resistem a eles. O único ganho quântico conhecido contra isso (algoritmo de Grover) corta os bits pela metade, e na prática é bem menor: cada palpite exigiria rodar o Argon2id (64 MiB) dentro de um circuito quântico, e esse ataque não se paraleliza bem. Hoje isso não é viável. Para o que precisa durar décadas, use o formato Longa (32 caracteres, mais de 200 bits) e uma senha-mestra longa.',
         limitsTitle: 'O que ela não diz',
         limits: [
           'Ela mede a senha gerada, não a sua senha-mestra. A segurança real das suas contas é a do elo mais fraco: com uma mestra fraca, quem descobrir uma senha gerada pode tentar adivinhar a mestra. O Argon2id encarece cada tentativa, mas não transforma uma mestra fraca em forte.',
@@ -342,6 +347,10 @@ export const pt = {
         title: 'Guarde a receita, não a senha',
         body: 'Anote serviço, login, versão e formato num papel ou nota. Nada disso é secreto, e é o suficiente para regerar tudo.',
       },
+      {
+        title: 'Precisa durar décadas?',
+        body: 'Use o formato Longa (32 caracteres, mais de 200 bits) e uma senha-mestra longa. Isso cobre também o cenário, ainda distante, de computadores quânticos.',
+      },
     ],
   },
 
@@ -379,6 +388,10 @@ export const pt = {
       {
         q: 'Para que serve o escudo ao lado da senha-mestra?',
         a: 'Ele confere a sua mestra. Se você digitar errado, o DPGen não avisa: gera, em silêncio, outra senha, e você só descobre no login. Ao tocar no escudo, aparecem por 10 segundos três símbolos derivados só da sua mestra; se forem os de sempre, você digitou certo. Eles só aparecem quando você pede, custam o mesmo que testar uma senha de verdade e expõem 24 bits da mestra completa — por isso não devem ser fotografados nem compartilhados.',
+      },
+      {
+        q: 'O DPGen resiste a computadores quânticos?',
+        a: 'No que depende dele, sim. O DPGen não usa criptografia de chave pública (a que o algoritmo de Shor quebra): só Argon2id e SHA-256. Contra o algoritmo de Grover, uma senha de 104 bits equivale, no pior caso teórico, a cerca de 52 bits, mas esse ataque não se paraleliza bem e exigiria rodar o Argon2id num circuito quântico, o que hoje é inviável. O elo mais fraco continua sendo a sua senha-mestra. Para o que precisa durar décadas, use o formato Longa. A conexão com o site e as assinaturas do projeto dependem de padrões externos que ainda estão migrando para algoritmos pós-quânticos; o SECURITY.md acompanha isso.',
       },
     ],
   },

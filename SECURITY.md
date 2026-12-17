@@ -107,6 +107,29 @@ recente). O build é reprodutível: com `npm ci` e o Node do workflow, o mesmo c
 gera o mesmo código e os mesmos mapas; só o nome com hash dos arquivos e um caminho
 virtual do PWA no `.map` variam com a profundidade do diretório do build.
 
+## Computação quântica
+
+O DPGen não usa criptografia de chave pública (a que o algoritmo de Shor quebra):
+só Argon2id e SHA-256. Resta o algoritmo de Grover, que, num atacante quântico ideal,
+reduz a força de uma busca à **metade dos bits** (uma senha de 104 bits equivale a cerca
+de 52 bits no pior caso teórico). Na prática é bem menos grave: o Grover não se
+paraleliza bem e cada palpite exigiria rodar o Argon2id (64 MiB) num circuito quântico,
+o que hoje é inviável. A janela "Força" mostra essa estimativa, e o formato Longa
+(32 caracteres, mais de 200 bits) deixa uma margem ampla para o que precisa durar
+décadas. A senha-mestra continua sendo o elo mais fraco, com ou sem computador quântico.
+
+| Componente | Exposição a computador quântico | Situação |
+|---|---|---|
+| Derivação da senha (Argon2id, SHA-256) | Só o ganho quadrático do Grover | Resistente; use o formato Longa e uma mestra longa para margem |
+| Conexão com o site (TLS) | Troca de chaves (Shor), com risco de "coletar agora, decifrar depois" | Navegadores atuais já usam troca híbrida X25519 + ML-KEM; depende do navegador e do GitHub Pages |
+| Assinatura dos commits (GPG, RSA 4096) | Forja futura de assinaturas (Shor) | **Em aberto:** ainda não há assinatura pós-quântica madura no GPG/OpenPGP nem no GitHub |
+| Atestação do build (Sigstore, ECDSA) | Idem | **Em aberto:** acompanhar a adoção de ML-DSA no Sigstore |
+| Sites onde as senhas são usadas | Fora do nosso alcance | — |
+
+**Quando reavaliar:** a cada release do app, e sempre que o GitHub, o GnuPG (OpenPGP
+pós-quântico) ou o Sigstore anunciarem assinatura com ML-DSA ou SLH-DSA. Nessa hora,
+trocar a chave de assinatura e a atestação. Isso não muda as senhas geradas.
+
 ## Relatando um problema
 
 **Vulnerabilidade:** use o relato privado do GitHub, em
