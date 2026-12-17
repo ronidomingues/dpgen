@@ -391,6 +391,7 @@ export const pt = {
     disclaimer:
       'Ferramenta livre, fornecida como está, sem garantias. Revise o código antes de confiar suas contas a ela.',
     version: 'Versão',
+    algorithm: 'Algoritmo',
     role: 'Dev',
     by: 'por Andrada\'s Dev',
     offline: 'Funciona offline',

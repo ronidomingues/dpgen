@@ -3,6 +3,7 @@ import { useI18n } from '../../i18n/I18nProvider'
 import { useTheme } from '../../hooks/useTheme'
 import { useInstall } from '../../hooks/useInstall'
 import { LICENSE_URL, REPO_URL, SPEC_URL } from '../../config'
+import { ALGO_VERSION } from '../../crypto/spec'
 import { IconButton } from '../ui/primitives'
 import { BrandMark, DownloadIcon, GaugeIcon, GithubIcon, InfoIcon, MenuIcon, MoonIcon, SunIcon } from '../ui/icons'
 
@@ -204,7 +205,10 @@ export function Footer() {
 
         <div className="flex flex-col gap-1 font-mono text-xs text-fg-subtle sm:items-end sm:text-right">
           <p>
-            DPGen · {t.footer.version} {__APP_VERSION__} · dpgen:v2
+            DPGen · {t.footer.version} {__APP_VERSION__}
+          </p>
+          <p>
+            {t.footer.algorithm} {ALGO_VERSION}
           </p>
           <p>© 2026 Andrada&apos;s Dev</p>
           <p className="flex items-center gap-2">

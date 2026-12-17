@@ -1,7 +1,7 @@
 {
   "name": "dpgen",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "description": "Gerador determinístico de senhas por derivação de chave (Argon2id) — 100% no navegador, sem cofre e sem servidor.",
   "license": "MIT",
