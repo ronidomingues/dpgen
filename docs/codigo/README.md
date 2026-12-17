@@ -82,7 +82,7 @@ permite:
 | Arquivo | O que faz |
 |---|---|
 | [`src/crypto/__tests__/`](../../src/crypto/__tests__/) | 40 testes — vetores, conformidade, normalização, privacidade do link |
-| [`spec/dpgen-v1.md`](../../spec/dpgen-v1.md) | A especificação completa do algoritmo |
+| [`spec/dpgen-v2.md`](../../spec/dpgen-v2.md) | A especificação completa do algoritmo |
 | [`spec/reference.mjs`](../../spec/reference.mjs) | Implementação de referência em Node, zero dependências |
 | [`spec/vectors.json`](../../spec/vectors.json) | Entradas fixas e senhas esperadas |
 | [`vite.config.ts`](../../vite.config.ts) | Build, CSP, PWA, Web Worker |

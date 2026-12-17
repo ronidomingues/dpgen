@@ -1,5 +1,11 @@
 # WebCrypto — HMAC-SHA-256
 
+> **Nota (2026-12-17).** A impressão digital descrita aqui deixou de usar HMAC: a
+> auditoria de segurança mostrou que um HMAC rápido atualizado a cada tecla permitia
+> recuperar a mestra por prefixos. Hoje ela é calculada sob demanda com Argon2id
+> (veja `spec/dpgen-v2.md`, seção 7). Este documento descreve a versão anterior e fica
+> como estudo do compromisso.
+
 > **O que é:** a função que gera os três símbolos coloridos ao lado da
 > senha-mestra — a *impressão digital*.
 > **Onde aparece:** [`src/crypto/fingerprint.ts`](../../../src/crypto/fingerprint.ts)
@@ -49,7 +55,7 @@ senha. A seção 6 mostra o quanto.
 A tentação óbvia seria:
 
 ```
-impressãoDigital = SHA-256("dpgen:v1:fingerprint" ‖ senhaMestra)
+impressãoDigital = SHA-256("dpgen:v2:fingerprint" ‖ senhaMestra)
 ```
 
 Funcionaria. Mas construções assim têm um histórico ruim, e a razão é o
@@ -140,7 +146,7 @@ const key = await crypto.subtle.importKey(
 const signature = await crypto.subtle.sign(
   'HMAC',
   key,
-  encoder.encode('dpgen:v1:fingerprint'),     // a mensagem é FIXA
+  encoder.encode('dpgen:v2:fingerprint'),     // a mensagem é FIXA
 )
 ```
 

@@ -25,7 +25,7 @@ interface Vector {
 
 const cases = vectors.cases as unknown as Vector[]
 
-describe('vetores conhecidos (dpgen:v1)', () => {
+describe('vetores conhecidos (dpgen:v2)', () => {
   it('os vetores são da versão de algoritmo esperada', () => {
     expect(vectors.algorithm).toBe(ALGO_VERSION)
     expect(cases.length).toBeGreaterThan(0)

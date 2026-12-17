@@ -15,6 +15,7 @@ import {
 } from './spec'
 import { buildSalt, normalizeSecret } from './salt'
 import { renderPassword } from './render'
+import { FINGERPRINT_BYTES, FINGERPRINT_LABEL } from './fingerprint'
 
 /** Erro de derivação com causa legível para a UI (ex.: WASM sem memória). */
 export class DerivationError extends Error {
@@ -94,5 +95,27 @@ export async function generatePassword(input: DerivationInput): Promise<string> 
     throw classify(error)
   } finally {
     key.fill(0) // limpeza best-effort; não há garantia contra cópias do GC
+  }
+}
+
+/**
+ * Bytes da impressão digital da mestra: Argon2id "fast" com sal próprio (SHA-256
+ * do rótulo). O custo é o de testar um palpite de mestra de verdade.
+ */
+export async function fingerprintBytes(master: string): Promise<Uint8Array> {
+  if (master.length === 0) throw new DerivationError('input', 'senha-mestra vazia')
+  let salt: Uint8Array
+  try {
+    salt = new Uint8Array(
+      await crypto.subtle.digest('SHA-256', new TextEncoder().encode(FINGERPRINT_LABEL)),
+    )
+  } catch (error) {
+    throw classify(error)
+  }
+  const key = await deriveKey(master, salt, 'fast')
+  try {
+    return key.slice(0, FINGERPRINT_BYTES)
+  } finally {
+    key.fill(0)
   }
 }

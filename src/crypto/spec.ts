@@ -2,18 +2,20 @@
  * DPGen (`dpgen:v1`) — constantes do algoritmo.
  *
  * ATENÇÃO: tudo neste arquivo faz parte do contrato de reprodutibilidade.
- * Mudar qualquer valor aqui muda TODAS as senhas já geradas. Se um dia for
- * necessário evoluir o algoritmo, crie `dpgen:v2` em paralelo e deixe o v1
- * intacto — nunca edite o v1.
+ * Mudar qualquer valor aqui muda TODAS as senhas já geradas. Evoluir o algoritmo
+ * é uma decisão do dono do projeto, e quebra toda senha existente.
  *
- * A especificação completa está em `spec/dpgen-v1.md`.
+ * A especificação completa está em `spec/dpgen-v2.md`.
  */
 
-/** Domínio de separação. Entra no salt e nos rótulos derivados. */
-export const ALGO_VERSION = 'dpgen:v1'
-
-/** Separador entre campos do salt (ASCII Unit Separator — nunca aparece nas entradas). */
-export const FIELD_SEPARATOR = '\x1f'
+/**
+ * Domínio de separação. Entra no salt e nos rótulos derivados.
+ *
+ * v2 (2026-12-17): corrige a ambiguidade do separador de campos do v1 (o salt
+ * agora prefixa o tamanho de cada campo), rejeita texto malformado e normaliza
+ * domínios. O v1 foi descartado: senhas geradas por ele NÃO são reproduzíveis.
+ */
+export const ALGO_VERSION = 'dpgen:v2'
 
 /** Bytes pedidos ao Argon2id. 1024 bits cobrem com folga o maior comprimento. */
 export const HASH_LENGTH = 128

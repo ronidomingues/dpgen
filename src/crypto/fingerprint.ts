@@ -1,20 +1,22 @@
 /**
- * Impressão digital da senha-mestra.
+ * Impressão digital da senha-mestra (conferência SOB DEMANDA).
  *
- * Três símbolos coloridos derivados de HMAC-SHA-256(mestra, rótulo fixo).
- * Serve para o usuário perceber um erro de digitação na mestra ANTES de gerar
- * — sem essa checagem, uma mestra errada produz silenciosamente uma senha
- * errada, e o usuário só descobre no login.
+ * Três símbolos derivados da mestra. Servem para perceber um erro de digitação
+ * ANTES de gerar: sem isso, uma mestra errada produz em silêncio uma senha
+ * errada, e a pessoa só descobre no login.
  *
- * Trade-off consciente: são 24 bits de um hash rápido da mestra visíveis na
- * tela. Numa foto ou gravação de tela, isso dá a um atacante um oráculo barato
- * para testar palpites de mestra offline. Por isso é desligável na UI, e por
- * isso ela nunca deve ser compartilhada. É o mesmo compromisso adotado pelo
- * LessPass.
+ * Endurecida depois da auditoria de segurança (2026-12-17). A versão anterior
+ * usava HMAC-SHA-256 (rápido) e a atualizava a cada tecla: quem filmasse a tela
+ * via a marca de cada prefixo da mestra e a recuperava caractere a caractere em
+ * segundos. Agora:
+ *   1. só é calculada quando a pessoa pede (botão) e some sozinha;
+ *   2. nunca aparece enquanto se digita, então não há marca de prefixos;
+ *   3. usa Argon2id no perfil "fast" com um sal próprio, então testar um palpite
+ *      contra a marca custa o mesmo que testar um palpite contra uma senha real.
+ * Ainda são 24 bits visíveis da mestra completa: não fotografe nem compartilhe.
  */
 
 import { ALGO_VERSION } from './spec'
-import { normalizeSecret } from './salt'
 
 export const FINGERPRINT_LABEL = `${ALGO_VERSION}:fingerprint`
 
@@ -46,26 +48,12 @@ export interface FingerprintGlyph {
   color: string
 }
 
-/**
- * Calculada com HMAC (rápido) e não com Argon2id: precisa responder enquanto o
- * usuário digita. Isso é seguro apenas porque o resultado nunca sai da tela.
- */
-export async function masterFingerprint(master: string): Promise<FingerprintGlyph[]> {
-  const encoder = new TextEncoder()
-  const key = await crypto.subtle.importKey(
-    'raw',
-    encoder.encode(normalizeSecret(master)) as BufferSource,
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign'],
-  )
-  const signature = await crypto.subtle.sign(
-    'HMAC',
-    key,
-    encoder.encode(FINGERPRINT_LABEL) as BufferSource,
-  )
-  const bytes = new Uint8Array(signature)
+/** Quantos bytes da derivação a marca usa: 2 por símbolo (forma e cor). */
+export const FINGERPRINT_BYTES = 6
 
+/** Converte os bytes derivados (ver `fingerprintBytes` em derive.ts) nos três símbolos. */
+export function glyphsFromBytes(bytes: Uint8Array): FingerprintGlyph[] {
+  if (bytes.length < FINGERPRINT_BYTES) throw new RangeError('bytes insuficientes')
   const glyphs: FingerprintGlyph[] = []
   for (let i = 0; i < 3; i += 1) {
     glyphs.push({

@@ -227,7 +227,7 @@ que este projeto tenta fazer.
 - **libargon2** — a implementação de referência em C dos autores do algoritmo:
   https://github.com/P-H-C/phc-winner-argon2
 - [Documentação do Argon2id neste projeto](../hash-wasm/)
-- [Especificação `dpgen:v1`](../../../spec/dpgen-v1.md)
+- [Especificação `dpgen:v2`](../../../spec/dpgen-v2.md)
 
 ---
 

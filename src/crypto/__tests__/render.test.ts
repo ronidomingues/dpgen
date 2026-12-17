@@ -152,6 +152,19 @@ describe('entropyBits', () => {
     expect(entropyBits(PRESETS.standard)).toBeGreaterThan(entropyBits(PRESETS.pin))
     expect(entropyBits(PRESETS.pin)).toBeCloseTo(6 * Math.log2(10), 6)
   })
+
+  it('é exata: conta só as senhas que atendem à política (um de cada classe)', () => {
+    // Valores conferidos por enumeração na auditoria de segurança.
+    expect(entropyBits(PRESETS.standard)).toBeCloseTo(103.61, 1)
+    expect(entropyBits({ ...PRESETS.standard, length: 6 })).toBeCloseTo(37.13, 1)
+    expect(entropyBits({ ...PRESETS.standard, symbolSet: 'limited' })).toBeCloseTo(96.9, 1)
+    // Sempre menor que a fórmula ingênua length * log2(alfabeto).
+    const naive = (p: typeof PRESETS.standard) =>
+      p.length * Math.log2(charsetsFor(p).full.length)
+    expect(entropyBits(PRESETS.standard)).toBeLessThan(naive(PRESETS.standard))
+    // Uma classe só: coincide com a fórmula ingênua.
+    expect(entropyBits(PRESETS.lowercase)).toBeCloseTo(20 * Math.log2(26), 6)
+  })
 })
 
 describe('satisfiesPolicy', () => {

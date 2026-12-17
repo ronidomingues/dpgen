@@ -92,7 +92,7 @@ Três consequências práticas de ser nativo:
 ```ts
 // src/crypto/salt.ts
 const parts = [
-  ALGO_VERSION,            // "dpgen:v1"
+  ALGO_VERSION,            // "dpgen:v2"
   normalizeField(service), // "github.com"
   normalizeField(login),   // "roni"
   String(counter),         // "1"
@@ -130,7 +130,7 @@ controle ASCII que existe desde 1963 exatamente para isso e que **nunca** aparec
 num domínio ou num e-mail digitado por gente:
 
 ```
-"dpgen:v1" ␟ "github.com" ␟ "roni" ␟ "1" ␟ "16|1111|safe|0"
+"dpgen:v2" ␟ "github.com" ␟ "roni" ␟ "1" ␟ "16|1111|safe|0"
 ```
 
 Agora a decomposição é única: dado o texto final, existe **exatamente uma** forma
@@ -332,7 +332,7 @@ Atacar `github.com` não adianta nada contra `banco.com.br`.
 ## 7. Por que não usar o texto cru como salt
 
 O Argon2id aceita salt de tamanho variável. Por que não passar
-`"dpgen:v1␟github.com␟roni␟1␟16|1111|safe|0"` direto?
+`"dpgen:v2␟github.com␟roni␟1␟16|1111|safe|0"` direto?
 
 Passar pelo SHA-256 traz quatro benefícios:
 

@@ -1,5 +1,5 @@
 {
-  "algorithm": "dpgen:v1",
+  "algorithm": "dpgen:v2",
   "note": "Gerado por spec/reference.mjs. Alterar qualquer valor aqui significa quebrar todas as senhas já em uso.",
   "cases": [
     {
@@ -20,7 +20,7 @@
         },
         "cost": "balanced"
       },
-      "expected": "VtM<64a8=E0$2Pr!"
+      "expected": "R5=_y92;/+fL-mWi"
     },
     {
       "name": "standard/counter-2",
@@ -40,7 +40,7 @@
         },
         "cost": "balanced"
       },
-      "expected": "[e;)W|9};p+yCz?C"
+      "expected": "B]N},-!tr=/1tu43"
     },
     {
       "name": "standard/normalizacao",
@@ -60,7 +60,7 @@
         },
         "cost": "balanced"
       },
-      "expected": "VtM<64a8=E0$2Pr!"
+      "expected": "R5=_y92;/+fL-mWi"
     },
     {
       "name": "compat/sem-simbolos",
@@ -80,7 +80,7 @@
         },
         "cost": "balanced"
       },
-      "expected": "47LDjZmduNWQ"
+      "expected": "G9xz5CkjPmGt"
     },
     {
       "name": "long/32",
@@ -100,7 +100,7 @@
         },
         "cost": "balanced"
       },
-      "expected": "j5SnT&9s+2(dms/zuV{.JnkY/lR~05!~"
+      "expected": ".S+5*E@3<J5)p&$jQGCR}5NF9jrc)=cX"
     },
     {
       "name": "pin/digitos",
@@ -120,7 +120,7 @@
         },
         "cost": "fast"
       },
-      "expected": "020100"
+      "expected": "049721"
     },
     {
       "name": "lowercase/tv",
@@ -140,7 +140,7 @@
         },
         "cost": "fast"
       },
-      "expected": "wubaavjxlwhxcnzsheqc"
+      "expected": "pmcrhgrsfnlourcjoxrb"
     },
     {
       "name": "custom/64-estendido",
@@ -160,7 +160,7 @@
         },
         "cost": "high"
       },
-      "expected": " ~6?2V1LX~-q1mIaQE0,2(=).q/2:paUkbmW?W#);>oIg|tp?eIP!ub<lq8d}cw "
+      "expected": "ja9M&l+LMx*Lg4{6G[hyE4=-2z=^zx}#@~/B<Z8D`}ol-2cHS$2fM4:oMEMD/s$*"
     },
     {
       "name": "custom/16-especiais-limitados",
@@ -180,7 +180,87 @@
         },
         "cost": "balanced"
       },
-      "expected": "Av9bXDaEZQ?wbQy7"
+      "expected": "3T$uTMky#w1rhy#9"
+    },
+    {
+      "name": "normalizacao/dominio-idn-ponto-final",
+      "input": {
+        "master": "correct horse battery staple",
+        "service": "  CAFÉ.com. ",
+        "login": "roni",
+        "counter": 1,
+        "policy": {
+          "length": 16,
+          "lower": true,
+          "upper": true,
+          "digits": true,
+          "symbols": true,
+          "symbolSet": "safe",
+          "excludeAmbiguous": false
+        },
+        "cost": "fast"
+      },
+      "expected": "1y{Q2#3Bz;P,)&x7"
+    },
+    {
+      "name": "normalizacao/dominio-punycode",
+      "input": {
+        "master": "correct horse battery staple",
+        "service": "xn--caf-dma.com",
+        "login": "roni",
+        "counter": 1,
+        "policy": {
+          "length": 16,
+          "lower": true,
+          "upper": true,
+          "digits": true,
+          "symbols": true,
+          "symbolSet": "safe",
+          "excludeAmbiguous": false
+        },
+        "cost": "fast"
+      },
+      "expected": "1y{Q2#3Bz;P,)&x7"
+    },
+    {
+      "name": "salt/campos-distintos-a",
+      "input": {
+        "master": "x",
+        "service": "a\u001fb",
+        "login": "c",
+        "counter": 1,
+        "policy": {
+          "length": 16,
+          "lower": true,
+          "upper": true,
+          "digits": true,
+          "symbols": true,
+          "symbolSet": "safe",
+          "excludeAmbiguous": false
+        },
+        "cost": "fast"
+      },
+      "expected": "nEQ>r8w5YX+2@eoq"
+    },
+    {
+      "name": "salt/campos-distintos-b",
+      "input": {
+        "master": "x",
+        "service": "a",
+        "login": "b\u001fc",
+        "counter": 1,
+        "policy": {
+          "length": 16,
+          "lower": true,
+          "upper": true,
+          "digits": true,
+          "symbols": true,
+          "symbolSet": "safe",
+          "excludeAmbiguous": false
+        },
+        "cost": "fast"
+      },
+      "expected": "jI$i>0k!,mgEY^9Q"
     },
     {
       "name": "custom/6-ambiguos-fora",
@@ -200,7 +280,7 @@
         },
         "cost": "fast"
       },
-      "expected": "E=Zd7n"
+      "expected": ":j6Kn}"
     }
   ]
 }

@@ -111,10 +111,40 @@ export function renderPassword(key: Uint8Array, policy: Policy): string {
   return chars.join('')
 }
 
-/** Entropia teórica da senha renderizada, em bits. Usada só como indicador na UI. */
+/**
+ * Entropia da senha renderizada, em bits: log2 do número de senhas que a
+ * política admite (todas as de `length` caracteres sobre o alfabeto com ao menos
+ * um de cada classe exigida). É exata por inclusão–exclusão; a fórmula antiga
+ * `length * log2(alfabeto)` ignorava a regra "um de cada classe" e era sempre
+ * otimista (ex.: 38,95 em vez de 37,13 bits para 6 caracteres e 4 classes).
+ */
 export function entropyBits(policy: Policy): number {
-  const { full } = charsetsFor(policy)
-  return policy.length * Math.log2(full.length)
+  const { full, required } = charsetsFor(policy)
+  const total = BigInt(full.length)
+  const sizes = required.map((set) => BigInt(set.length))
+  let count = 0n
+  // Soma sobre subconjuntos S das classes: (-1)^|S| * (N - soma(tamanhos em S))^L
+  for (let mask = 0; mask < 1 << sizes.length; mask += 1) {
+    let removed = 0n
+    let bits = 0
+    for (let i = 0; i < sizes.length; i += 1) {
+      if (mask & (1 << i)) {
+        removed += sizes[i]!
+        bits += 1
+      }
+    }
+    const term = (total - removed) ** BigInt(policy.length)
+    count += bits % 2 === 0 ? term : -term
+  }
+  return log2BigInt(count)
+}
+
+/** log2 de um BigInt positivo, com precisão de double (usa os 53 bits mais altos). */
+function log2BigInt(value: bigint): number {
+  const bitLength = value.toString(2).length
+  if (bitLength <= 53) return Math.log2(Number(value))
+  const shift = BigInt(bitLength - 53)
+  return Math.log2(Number(value >> shift)) + Number(shift)
 }
 
 /** Verifica que a senha respeita a política — usado nos testes e como sanidade em runtime. */

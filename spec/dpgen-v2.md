@@ -1,4 +1,4 @@
-# Especificação `dpgen:v1`
+# Especificação `dpgen:v2`
 
 Este documento define, de forma completa e sem ambiguidade, como uma senha é
 derivada. Ele existe para que suas senhas **não dependam deste site continuar no
@@ -9,9 +9,14 @@ A implementação de referência, em Node e sem nenhuma dependência externa, es
 [`reference.mjs`](./reference.mjs). Os vetores de teste estão em
 [`vectors.json`](./vectors.json).
 
-> **Contrato de imutabilidade.** Nada nesta especificação pode mudar. Uma vírgula
-> alterada aqui invalida todas as senhas já em uso. Uma eventual evolução deve
-> nascer como `dpgen:v2`, coexistindo com a v1.
+> **Contrato de imutabilidade.** Nada nesta especificação pode mudar sem o dono do
+> projeto decidir. Uma vírgula alterada aqui invalida todas as senhas já em uso.
+>
+> **Histórico.** A `v2` (2026-12-17) substituiu a `v1` depois de uma auditoria de
+> segurança: o separador fixo do salt permitia colisões entre campos, texto Unicode
+> malformado era trocado em silêncio e a impressão digital expunha um oráculo
+> rápido. A `v1` foi descartada por decisão do dono (ele regerou suas senhas), e
+> **senhas geradas pela v1 não são reproduzíveis por esta especificação**.
 
 ---
 
@@ -30,13 +35,29 @@ A implementação de referência, em Node e sem nenhuma dependência externa, es
 
 ```
 master  := NFKC(master)                          // sem trim, sem lowercase
-service := lowercase(trim(NFKC(service)))
 login   := lowercase(trim(NFKC(login)))
+service := canonicalHost(lowercase(trim(NFKC(service))))
 ```
+
+Regras comuns:
+
+- **Texto malformado é recusado.** Se `master`, `service` ou `login` contiver um
+  surrogate UTF-16 solto (não é Unicode válido), a derivação **falha**. Converter
+  em U+FFFD faria entradas diferentes gerarem a mesma senha.
+- `service` e `login` têm no máximo **512** caracteres após a normalização; mais que
+  isso, a derivação falha.
+- `service` não pode ficar vazio (após `trim`) e `master` não pode ser vazia.
 
 A senha-mestra passa apenas por normalização Unicode NFKC — espaços nas pontas e
 maiúsculas fazem parte do segredo. Serviço e login são normalizados de forma
 agressiva para que `"  GitHub.COM "` e `"github.com"` produzam a mesma senha.
+
+`canonicalHost(x)`: remove todos os pontos finais de `x`. Depois, **somente se** `x`
+tiver algum caractere não-ASCII, **e** não tiver espaço nem `/ @ : ? # \`, **e**
+contiver um ponto, tenta `new URL("https://" + x).hostname` (WHATWG URL, que aplica
+punycode) e usa o resultado; se a análise falhar, mantém `x`. Assim `café.com`,
+`CAFÉ.com.` e `xn--caf-dma.com` dão o mesmo serviço (`xn--caf-dma.com`), que é o que
+um link compartilhado traz.
 
 ---
 
@@ -62,14 +83,26 @@ Exemplo: a política padrão vira `16|1111|safe|0`.
 
 ## 3. Salt
 
+Cada campo entra como o seu **tamanho em bytes UTF-8, em decimal, seguido de `:`
+e dos próprios bytes**:
+
 ```
-SEP        := U+001F (ASCII Unit Separator)
-preimage   := "dpgen:v1" ‖ SEP ‖ service ‖ SEP ‖ login ‖ SEP ‖ decimal(counter) ‖ SEP ‖ policyTag
-salt       := SHA-256(UTF-8(preimage))           // 32 bytes
+field(x)   := decimal(len(UTF-8(x))) ‖ ":" ‖ UTF-8(x)
+preimage   := field("dpgen:v2") ‖ field(service) ‖ field(login)
+              ‖ field(decimal(counter)) ‖ field(policyTag)
+salt       := SHA-256(preimage)                    // 32 bytes
 ```
 
-O separador U+001F é o que impede colisões por concatenação: sem ele,
-`service="ab", login="c"` e `service="a", login="bc"` gerariam o mesmo salt.
+Exemplo: `service="github.com"`, `login="roni"`, `counter=1`, política padrão:
+
+```
+8:dpgen:v210:github.com4:roni1:114:16|1111|safe|0
+```
+
+O prefixo de tamanho é o que impede colisões entre campos: nenhum caractere dentro de
+um campo (nem `:`, nem U+001F) pode ser confundido com a fronteira do campo seguinte.
+A `v1` usava um separador fixo (U+001F) e `service="a␟b", login="c"` colidia com
+`service="a", login="b␟c"`.
 
 A política entra no salt **de propósito**. Consequência: mudar o comprimento de
 16 para 20 não "estende" a senha — produz uma senha completamente diferente e
@@ -217,18 +250,28 @@ ordem de 2⁻⁵⁷⁰ — irrelevante em qualquer sentido prático.
 
 ## 7. Impressão digital da senha-mestra
 
-Recurso auxiliar de interface, **não** faz parte da derivação da senha:
+Recurso auxiliar de interface, **não** faz parte da derivação da senha. Serve para
+perceber um erro de digitação na mestra antes de gerar.
 
 ```
-glifos := HMAC-SHA-256( key = UTF-8(NFKC(master)), message = UTF-8("dpgen:v1:fingerprint") )
+salt   := SHA-256(UTF-8("dpgen:v2:fingerprint"))
+bytes  := Argon2id(NFKC(master), salt, perfil "fast", 128 bytes)
+glifos := três pares (forma, cor) a partir dos seis primeiros bytes
 ```
 
-Dos 32 bytes resultantes, os seis primeiros formam três pares `(forma, cor)`:
 `forma_i = byte[2i] mod 16`, `cor_i = byte[2i+1] mod 16`.
 
-Custo de privacidade: expõe 24 bits de um hash **rápido** da senha-mestra. Quem
-fotografar a tela ganha um oráculo barato para testar palpites offline. Por isso
-a marca é desligável e nunca deve ser compartilhada.
+Na `v1` a marca era um HMAC-SHA-256 rápido recalculado a cada tecla: quem filmasse a
+tela via a marca de cada prefixo e recuperava a mestra caractere a caractere em
+segundos. Na `v2`:
+
+- só é calculada **quando a pessoa pede** (botão), some em 10 s e some na hora se a
+  mestra mudar, então nunca há marca de prefixos;
+- usa **Argon2id** com um sal próprio, então testar um palpite contra a marca custa o
+  mesmo que testar um palpite contra uma senha real.
+
+Custo de privacidade que permanece: são 24 bits visíveis da mestra completa. Não
+fotografe nem compartilhe a marca.
 
 ---
 

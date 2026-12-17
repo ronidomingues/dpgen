@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * DPGen (`dpgen:v1`) — implementação de referência.
+ * DPGen (`dpgen:v2`) — implementação de referência.
  *
  * ZERO dependências: usa apenas `node:crypto` (Node >= 24, que traz Argon2id
  * nativo). Este arquivo existe para que suas senhas nunca dependam de este site
@@ -26,8 +26,12 @@ import { dirname, join } from 'node:path'
 // Constantes do algoritmo — espelham src/crypto/spec.ts
 // ---------------------------------------------------------------------------
 
-const ALGO_VERSION = 'dpgen:v1'
-const FIELD_SEPARATOR = '\x1f'
+const ALGO_VERSION = 'dpgen:v2'
+const MIN_LENGTH = 6
+const MAX_LENGTH = 64
+const MIN_COUNTER = 1
+const MAX_COUNTER = 9_999_999
+const MAX_FIELD_LENGTH = 512
 const HASH_LENGTH = 128
 
 const LOWER = 'abcdefghijklmnopqrstuvwxyz'
@@ -57,23 +61,70 @@ const PRESETS = {
 // Algoritmo
 // ---------------------------------------------------------------------------
 
-const normalizeSecret = (s) => s.normalize('NFKC')
-const normalizeField = (s) => s.normalize('NFKC').trim().toLowerCase()
+function assertWellFormed(value, what) {
+  if (!value.isWellFormed()) {
+    throw new RangeError(`${what} contém texto Unicode inválido (surrogate solto)`)
+  }
+}
+
+export function normalizeSecret(value) {
+  assertWellFormed(value, 'a senha-mestra')
+  return value.normalize('NFKC')
+}
+
+export function normalizeField(value) {
+  assertWellFormed(value, 'o campo')
+  const normalized = value.normalize('NFKC').trim().toLowerCase()
+  if (normalized.length > MAX_FIELD_LENGTH) {
+    throw new RangeError(`campo longo demais (máximo ${MAX_FIELD_LENGTH} caracteres)`)
+  }
+  return normalized
+}
+
+// Serviço: sem ponto final e, com letras não-ASCII em algo que parece domínio, em punycode.
+export function normalizeService(value) {
+  let host = normalizeField(value).replace(/\.+$/, '')
+  if (/[^\x00-\x7f]/.test(host) && /^[^\s/@:?#\\]+$/.test(host) && host.includes('.')) {
+    try {
+      host = new URL(`https://${host}`).hostname
+    } catch {
+      // não é domínio válido: mantém o texto normalizado
+    }
+  }
+  return host
+}
 
 function policyTag(p) {
   const flags = [p.lower, p.upper, p.digits, p.symbols].map((on) => (on ? '1' : '0')).join('')
   return [String(p.length), flags, p.symbolSet, p.excludeAmbiguous ? '1' : '0'].join('|')
 }
 
-function buildSalt(service, login, counter, policy) {
-  const preimage = [
-    ALGO_VERSION,
-    normalizeField(service),
-    normalizeField(login),
-    String(counter),
-    policyTag(policy),
-  ].join(FIELD_SEPARATOR)
-  return createHash('sha256').update(preimage, 'utf8').digest()
+function assertValid(counter, policy) {
+  if (!Number.isInteger(counter) || counter < MIN_COUNTER || counter > MAX_COUNTER) {
+    throw new RangeError(`contador inválido: precisa ser um inteiro entre ${MIN_COUNTER} e ${MAX_COUNTER}`)
+  }
+  if (!Number.isInteger(policy.length) || policy.length < MIN_LENGTH || policy.length > MAX_LENGTH) {
+    throw new RangeError(`comprimento inválido: precisa ser um inteiro entre ${MIN_LENGTH} e ${MAX_LENGTH}`)
+  }
+  if (!['safe', 'extended', 'limited'].includes(policy.symbolSet)) {
+    throw new RangeError(`conjunto de símbolos desconhecido: ${policy.symbolSet}`)
+  }
+  if (!policy.lower && !policy.upper && !policy.digits && !policy.symbols) {
+    throw new RangeError('pelo menos um conjunto de caracteres precisa estar habilitado')
+  }
+}
+
+// Cada campo entra como "<tamanho em bytes UTF-8>:<bytes>": nenhum caractere de um
+// campo pode ser confundido com a fronteira do seguinte (o separador do v1 colidia).
+export function buildSalt(service, login, counter, policy) {
+  assertValid(counter, policy)
+  const fields = [ALGO_VERSION, normalizeService(service), normalizeField(login), String(counter), policyTag(policy)]
+  const chunks = []
+  for (const field of fields) {
+    const bytes = Buffer.from(field, 'utf8')
+    chunks.push(Buffer.from(`${bytes.length}:`, 'utf8'), bytes)
+  }
+  return createHash('sha256').update(Buffer.concat(chunks)).digest()
 }
 
 function strip(charset, excludeAmbiguous) {
@@ -119,7 +170,9 @@ function renderPassword(key, policy) {
 }
 
 export function generatePassword({ master, service, login, counter, policy, cost }) {
-  const profile = COST_PROFILES[cost]
+  if (master.length === 0) throw new RangeError('senha-mestra vazia')
+  if (service.trim().length === 0) throw new RangeError('serviço vazio')
+  const profile = Object.hasOwn(COST_PROFILES, cost) ? COST_PROFILES[cost] : undefined
   if (!profile) throw new RangeError(`perfil de custo desconhecido: ${cost}`)
   const key = argon2Sync('argon2id', {
     message: Buffer.from(normalizeSecret(master), 'utf8'),
@@ -165,13 +218,21 @@ function readMasterFromStdin() {
   }
 }
 
+/** Inteiro decimal estrito: "abc", "16abc", "1e3" e "-5" são recusados (antes viravam NaN ou números errados). */
+function strictInteger(raw, flag) {
+  if (typeof raw !== 'string' || !/^\d{1,9}$/.test(raw)) {
+    throw new RangeError(`${flag} precisa ser um inteiro decimal, recebi: ${String(raw)}`)
+  }
+  return Number(raw)
+}
+
 function policyFromArgs(args) {
   const preset = typeof args.preset === 'string' ? args.preset : 'standard'
   if (!(preset in PRESETS)) {
     throw new Error(`preset desconhecido: ${preset} (use ${Object.keys(PRESETS).join(', ')})`)
   }
   const policy = { ...PRESETS[preset] }
-  if (args.length) policy.length = Number.parseInt(args.length, 10)
+  if (args.length !== undefined) policy.length = strictInteger(args.length, '--length')
   if (args['no-lower']) policy.lower = false
   if (args['no-upper']) policy.upper = false
   if (args['no-digits']) policy.digits = false
@@ -195,6 +256,10 @@ function buildVectors() {
     { name: 'lowercase/tv', master: 'p1n-master', service: 'netflix.com', login: 'casa', counter: 1, preset: 'lowercase', cost: 'fast' },
     { name: 'custom/64-estendido', master: 'x', service: 'maximo.example', login: 'u', counter: 9999, preset: 'long', cost: 'high', overrides: { length: 64, symbolSet: 'extended' } },
     { name: 'custom/16-especiais-limitados', master: 'correct horse battery staple', service: 'site-restritivo.example', login: 'roni', counter: 1, preset: 'standard', cost: 'balanced', overrides: { symbolSet: 'limited' } },
+    { name: 'normalizacao/dominio-idn-ponto-final', master: 'correct horse battery staple', service: '  CAFÉ.com. ', login: 'roni', counter: 1, preset: 'standard', cost: 'fast' },
+    { name: 'normalizacao/dominio-punycode', master: 'correct horse battery staple', service: 'xn--caf-dma.com', login: 'roni', counter: 1, preset: 'standard', cost: 'fast' },
+    { name: 'salt/campos-distintos-a', master: 'x', service: 'a\u001fb', login: 'c', counter: 1, preset: 'standard', cost: 'fast' },
+    { name: 'salt/campos-distintos-b', master: 'x', service: 'a', login: 'b\u001fc', counter: 1, preset: 'standard', cost: 'fast' },
     { name: 'custom/6-ambiguos-fora', master: 'x', service: 'minimo.example', login: 'u', counter: 1, preset: 'standard', cost: 'fast', overrides: { length: 6, excludeAmbiguous: true } },
   ]
 
@@ -265,11 +330,19 @@ function main() {
       master,
       service,
       login: typeof args.login === 'string' ? args.login : '',
-      counter: args.counter ? Number.parseInt(args.counter, 10) : 1,
+      counter: args.counter !== undefined ? strictInteger(args.counter, '--counter') : 1,
       policy: policyFromArgs(args),
       cost: typeof args.cost === 'string' ? args.cost : 'balanced',
     }),
   )
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main()
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  try {
+    main()
+  } catch (error) {
+    // Entrada inválida é erro claro e código de saída 1 — nunca uma senha "aproximada".
+    console.error(`erro: ${error instanceof Error ? error.message : String(error)}`)
+    process.exit(1)
+  }
+}

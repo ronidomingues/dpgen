@@ -56,19 +56,31 @@ export function recipeUrl(recipe: Recipe, base: string): string {
   return url.toString()
 }
 
-function clampInt(raw: string | null, min: number, max: number, fallback: number): number {
-  const value = Number.parseInt(raw ?? '', 10)
-  if (!Number.isFinite(value)) return fallback
-  return Math.min(max, Math.max(min, value))
+/** Tamanho máximo de serviço e login vindos de um link. */
+const MAX_TEXT = 256
+
+/**
+ * Inteiro decimal estrito dentro da faixa. `null` = ausente (usa o padrão);
+ * `undefined` = presente porém inválido (a receita inteira é rejeitada).
+ * Sem `parseInt`: ele aceitava "16abc", "0x20" e "1e3" como números.
+ */
+function strictInt(raw: string | null, min: number, max: number): number | null | undefined {
+  if (raw === null) return null
+  if (!/^\d{1,9}$/.test(raw)) return undefined
+  const value = Number(raw)
+  return value >= min && value <= max ? value : undefined
 }
 
 /**
- * Lê uma receita do fragmento. Devolve null quando não há nada reconhecível —
- * um fragmento corrompido nunca deve derrubar a página.
+ * Lê uma receita do fragmento. Devolve null quando não há nada reconhecível OU
+ * quando algum parâmetro está presente e inválido — um link que tenta rebaixar a
+ * política com valores estranhos (n=4, k=toString, f=1…) é recusado por inteiro,
+ * em vez de ser "corrigido" em silêncio. Um fragmento corrompido nunca deve
+ * derrubar a página.
  */
 export function decodeRecipe(fragment: string): Recipe | null {
   const raw = fragment.startsWith('#') ? fragment.slice(1) : fragment
-  if (raw.length === 0) return null
+  if (raw.length === 0 || raw.length > 4096) return null
 
   let params: URLSearchParams
   try {
@@ -78,31 +90,55 @@ export function decodeRecipe(fragment: string): Recipe | null {
   }
   if (params.get('v') !== '1') return null
 
+  // Parâmetro repetido é ambíguo (qual vale?): recusa.
+  const seen = new Set<string>()
+  for (const key of params.keys()) {
+    if (seen.has(key)) return null
+    seen.add(key)
+  }
+
+  const length = strictInt(params.get('n'), MIN_LENGTH, MAX_LENGTH)
+  const counter = strictInt(params.get('c'), MIN_COUNTER, MAX_COUNTER)
+  if (length === undefined || counter === undefined) return null
+
   const flags = params.get('f') ?? '1111'
+  if (!/^[01]{4}$/.test(flags)) return null
+
   const symbolParam = params.get('y')
-  const symbolSet: SymbolSet =
-    symbolParam === 'extended' || symbolParam === 'limited' ? symbolParam : 'safe'
-  const costParam = params.get('k') ?? ''
-  const cost: CostProfileId =
-    costParam in COST_PROFILES ? (costParam as CostProfileId) : DEFAULT_COST_PROFILE
+  if (symbolParam !== null && !['safe', 'extended', 'limited'].includes(symbolParam)) return null
+  const symbolSet: SymbolSet = (symbolParam as SymbolSet | null) ?? 'safe'
+
+  const ambiguous = params.get('x')
+  if (ambiguous !== null && ambiguous !== '0' && ambiguous !== '1') return null
+
+  const costParam = params.get('k')
+  // `in` enxergava a cadeia de protótipos ("toString", "constructor"): só chaves próprias.
+  if (costParam !== null && !Object.hasOwn(COST_PROFILES, costParam)) return null
+  const cost: CostProfileId = (costParam as CostProfileId | null) ?? DEFAULT_COST_PROFILE
+
+  const service = params.get('s') ?? ''
+  const login = params.get('u') ?? ''
+  if (service.length > MAX_TEXT || login.length > MAX_TEXT) return null
 
   const policy: Policy = {
-    length: clampInt(params.get('n'), MIN_LENGTH, MAX_LENGTH, 16),
-    lower: flags[0] !== '0',
-    upper: flags[1] !== '0',
-    digits: flags[2] !== '0',
-    symbols: flags[3] !== '0',
+    length: length ?? 16,
+    lower: flags[0] === '1',
+    upper: flags[1] === '1',
+    digits: flags[2] === '1',
+    symbols: flags[3] === '1',
     symbolSet,
-    excludeAmbiguous: params.get('x') === '1',
+    excludeAmbiguous: ambiguous === '1',
   }
   // Uma receita sem nenhum conjunto habilitado é impossível de renderizar.
   if (!policy.lower && !policy.upper && !policy.digits && !policy.symbols) return null
 
-  return {
-    service: params.get('s') ?? '',
-    login: params.get('u') ?? '',
-    counter: clampInt(params.get('c'), MIN_COUNTER, MAX_COUNTER, 1),
-    policy,
-    cost,
-  }
+  return { service, login, counter: counter ?? 1, policy, cost }
+}
+
+/**
+ * Receita vinda de um link que gera uma senha mais fraca que a padrão
+ * (curta, ou com o custo "fast"). A interface avisa antes de gerar.
+ */
+export function isWeakRecipe(recipe: Recipe): boolean {
+  return recipe.policy.length < 12 || recipe.cost === 'fast'
 }

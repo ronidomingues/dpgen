@@ -22,8 +22,7 @@ projeto, e o cabeçalho dele avisa:
 ### O que ele define
 
 ```ts
-export const ALGO_VERSION = 'dpgen:v1'      // entra no salt
-export const FIELD_SEPARATOR = '\x1f'        // separa os campos
+export const ALGO_VERSION = 'dpgen:v2'      // entra no salt
 export const HASH_LENGTH = 128               // bytes pedidos ao Argon2id
 
 export const LOWER  = 'abcdefghijklmnopqrstuvwxyz'
@@ -116,18 +115,24 @@ mesma senha de dois lugares diferentes poderia dar resultados distintos.
 ### A pré-imagem do salt
 
 ```ts
-const parts = [
-  ALGO_VERSION,             // "dpgen:v1"
-  normalizeField(service),  // "github.com"
-  normalizeField(login),    // "roni"
-  String(counter),          // "1"
-  policyTag(policy),        // "16|1111|safe|0"
-]
-return new TextEncoder().encode(parts.join(FIELD_SEPARATOR))
+const fields = [
+  ALGO_VERSION,              // "dpgen:v2"
+  normalizeService(service), // "github.com" (sem ponto final, domínio em punycode)
+  normalizeField(login),     // "roni"
+  String(counter),           // "1"
+  policyTag(policy),         // "16|1111|safe|0"
+].map((field) => encoder.encode(field))
+// cada campo entra como "<tamanho em bytes>:<bytes>"
+// → 8:dpgen:v210:github.com4:roni1:114:16|1111|safe|0
 ```
 
-O separador `\x1f` é o que impede colisões por concatenação — explicado em
-[SHA-256 §4](../bibliotecas/webcrypto-sha256/#4-a-armadilha-da-concatenação).
+O **prefixo de tamanho** é o que impede colisões entre campos: nenhum caractere
+dentro de um campo pode ser confundido com a fronteira do seguinte. O v1 usava um
+separador fixo (`\x1f`) e `service="a␟b", login="c"` colidia com
+`service="a", login="b␟c"` (achado A1 da auditoria de segurança de 2026-12-17).
+Texto Unicode malformado (surrogate solto) é **recusado**, não convertido em U+FFFD,
+e serviço/login têm no máximo 512 caracteres. O raciocínio geral de colisões por
+concatenação está em [SHA-256 §4](../bibliotecas/webcrypto-sha256/#4-a-armadilha-da-concatenação).
 
 ### O `policyTag`
 
@@ -236,20 +241,21 @@ disponível como verificação de sanidade.
 
 ---
 
-## `fingerprint.ts` — os três símbolos
+## `fingerprint.ts` — os três símbolos (conferência sob demanda)
 
-**77 linhas · [ver arquivo](../../src/crypto/fingerprint.ts)**
+**[ver arquivo](../../src/crypto/fingerprint.ts)**
 
-Deriva três pares (forma, cor) de um HMAC-SHA-256 da senha-mestra. O cabeçalho do
-arquivo declara o compromisso sem rodeios:
+Deriva três pares (forma, cor) dos seis primeiros bytes de um **Argon2id "fast" com
+sal próprio** (`fingerprintBytes` em `derive.ts`, executado no worker). A parte pura
+(rótulo, paleta e `glyphsFromBytes`) fica aqui, sem `hash-wasm`, para o botão não
+puxar o WASM para o bundle principal.
 
-> Trade-off consciente: são 24 bits de um hash rápido da mestra visíveis na tela.
-> Numa foto ou gravação de tela, isso dá a um atacante um oráculo barato para
-> testar palpites offline.
-
-A quantificação exata desse custo — e por que ele é maior do que "24 bits" sugere
-— está em
-[HMAC §6](../bibliotecas/webcrypto-hmac/#6-para-quem-estuda-matemática-quanto-custa-exatamente).
+Na versão anterior a marca era um HMAC rápido recalculado a cada tecla, e a auditoria
+de segurança mostrou que isso permitia recuperar a mestra caractere a caractere a
+partir de um vídeo da digitação. Agora ela só aparece quando a pessoa toca no
+escudo, some em 10 s (ou ao mudar a mestra) e custa o mesmo que testar uma senha de
+verdade. Ainda são 24 bits visíveis da mestra completa: não fotografe nem
+compartilhe.
 
 ---
 

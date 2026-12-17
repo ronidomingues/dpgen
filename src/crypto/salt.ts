@@ -7,7 +7,6 @@
 
 import {
   ALGO_VERSION,
-  FIELD_SEPARATOR,
   MAX_COUNTER,
   MAX_LENGTH,
   MIN_COUNTER,
@@ -15,11 +14,31 @@ import {
   type Policy,
 } from './spec'
 
+/** Tamanho máximo de serviço e login. Acima disso a entrada é rejeitada, não truncada. */
+export const MAX_FIELD_LENGTH = 512
+
+/**
+ * Texto com surrogate UTF-16 solto (ex.: "\ud800") não é Unicode válido e o
+ * TextEncoder o troca por U+FFFD em silêncio, fazendo entradas DIFERENTES gerarem
+ * o mesmo resultado. Rejeitamos em vez de converter.
+ */
+function assertWellFormed(value: string, what: string): void {
+  const wellFormed = (value as string & { isWellFormed?: () => boolean }).isWellFormed
+  const ok =
+    typeof wellFormed === 'function'
+      ? wellFormed.call(value)
+      : !/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/.test(value)
+  if (!ok) {
+    throw new RangeError(`${what} contém texto Unicode inválido (surrogate solto)`)
+  }
+}
+
 /**
  * A senha-mestra é normalizada apenas em forma Unicode. Sem trim e sem
  * lowercase: espaços e maiúsculas são parte do segredo que o usuário digitou.
  */
 export function normalizeSecret(master: string): string {
+  assertWellFormed(master, 'a senha-mestra')
   return master.normalize('NFKC')
 }
 
@@ -29,7 +48,31 @@ export function normalizeSecret(master: string): string {
  * casuais não devem custar o acesso à conta.
  */
 export function normalizeField(value: string): string {
-  return value.normalize('NFKC').trim().toLowerCase()
+  assertWellFormed(value, 'o campo')
+  const normalized = value.normalize('NFKC').trim().toLowerCase()
+  if (normalized.length > MAX_FIELD_LENGTH) {
+    throw new RangeError(`campo longo demais (máximo ${MAX_FIELD_LENGTH} caracteres)`)
+  }
+  return normalized
+}
+
+/**
+ * Nome de serviço: o mesmo que `normalizeField`, mais a forma canônica de
+ * domínio — sem ponto final e, quando há letras não-ASCII, em punycode (a forma
+ * que um link compartilhado traz). Assim "café.com", "xn--caf-dma.com" e
+ * "github.com." coincidem com o que a pessoa vê no navegador.
+ * Textos com espaço, barra ou outros separadores de URL ficam como estão.
+ */
+export function normalizeService(value: string): string {
+  let host = normalizeField(value).replace(/\.+$/, '')
+  if (/[^\x00-\x7f]/.test(host) && /^[^\s/@:?#\\]+$/.test(host) && host.includes('.')) {
+    try {
+      host = new URL(`https://${host}`).hostname
+    } catch {
+      // Não é um domínio válido: mantém o texto normalizado.
+    }
+  }
+  return host
 }
 
 /**
@@ -72,7 +115,14 @@ export function assertValidPolicy(policy: Policy): void {
   }
 }
 
-/** Bytes canônicos que serão passados pelo SHA-256. */
+/**
+ * Bytes canônicos que serão passados pelo SHA-256.
+ *
+ * Cada campo entra como `<tamanho em bytes UTF-8, em decimal>:<bytes>`. O
+ * tamanho vem antes do conteúdo, então nenhum caractere de um campo pode ser
+ * confundido com a fronteira do campo seguinte (o separador fixo do v1 permitia
+ * que `a␟b | c` e `a | b␟c` colidissem).
+ */
 export function saltPreimage(
   service: string,
   login: string,
@@ -81,14 +131,26 @@ export function saltPreimage(
 ): Uint8Array {
   assertValidCounter(counter)
   assertValidPolicy(policy)
-  const parts = [
+  const encoder = new TextEncoder()
+  const fields = [
     ALGO_VERSION,
-    normalizeField(service),
+    normalizeService(service),
     normalizeField(login),
     String(counter),
     policyTag(policy),
-  ]
-  return new TextEncoder().encode(parts.join(FIELD_SEPARATOR))
+  ].map((field) => encoder.encode(field))
+
+  const chunks: Uint8Array[] = []
+  for (const bytes of fields) {
+    chunks.push(encoder.encode(`${bytes.length}:`), bytes)
+  }
+  const out = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0))
+  let offset = 0
+  for (const chunk of chunks) {
+    out.set(chunk, offset)
+    offset += chunk.length
+  }
+  return out
 }
 
 /** SHA-256 da pré-imagem canônica → 32 bytes de salt. */

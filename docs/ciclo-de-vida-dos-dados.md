@@ -184,11 +184,11 @@ A normalização agressiva existe para que um espaço colado sem querer não cus
 acesso à conta. A senha-mestra **não** passa por ela: espaços e maiúsculas são
 parte do segredo.
 
-Os campos são concatenados com o separador `U+001F`, que impede colisões entre
-contas diferentes, e passam pelo SHA-256:
+Cada campo entra com o seu tamanho em bytes na frente (`<tamanho>:<bytes>`), o que
+impede colisões entre contas diferentes, e o conjunto passa pelo SHA-256:
 
 ```
-"dpgen:v1" ␟ "github.com" ␟ "roni" ␟ "1" ␟ "16|1111|safe|0"
+8:dpgen:v2 10:github.com 4:roni 1:1 14:16|1111|safe|0   (sem os espaços)
                           │
                        SHA-256
                           │
@@ -480,7 +480,7 @@ para que você possa avaliá-lo com informação completa em vez de confiança.
 ## Leitura relacionada
 
 - [Modelo de segurança](../SECURITY.md) — o que protege e o que não protege
-- [Especificação `dpgen:v1`](../spec/dpgen-v1.md) — o algoritmo, formalmente
+- [Especificação `dpgen:v2`](../spec/dpgen-v2.md) — o algoritmo, formalmente
 - [O código explicado](./codigo/) — arquivo por arquivo
 - [As bibliotecas](./bibliotecas/) — a matemática por trás de cada peça
 

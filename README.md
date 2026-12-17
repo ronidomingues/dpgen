@@ -78,7 +78,7 @@ do Node).
 ## Recuperando suas senhas sem este site
 
 O algoritmo está especificado em
-[`spec/dpgen-v1.md`](spec/dpgen-v1.md), e
+[`spec/dpgen-v2.md`](spec/dpgen-v2.md), e
 [`spec/reference.mjs`](spec/reference.mjs) é uma implementação completa em Node
 com **zero dependências**:
 

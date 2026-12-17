@@ -12,6 +12,6 @@
  */
 export const REPO_URL = 'https://github.com/ronidomingues/dpgen'
 
-export const SPEC_URL = `${REPO_URL}/blob/main/spec/dpgen-v1.md`
+export const SPEC_URL = `${REPO_URL}/blob/main/spec/dpgen-v2.md`
 export const REFERENCE_URL = `${REPO_URL}/blob/main/spec/reference.mjs`
 export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`

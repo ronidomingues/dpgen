@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { decodeRecipe, encodeRecipe, recipeUrl, type Recipe } from '../recipe'
+import { decodeRecipe, encodeRecipe, isWeakRecipe, recipeUrl, type Recipe } from '../recipe'
 import { PRESETS } from '../spec'
 
 const recipe: Recipe = {
@@ -48,10 +48,51 @@ describe('receita', () => {
     expect(decodeRecipe('#v=1&f=0000')).toBeNull() // nenhum conjunto habilitado
   })
 
-  it('sanitiza valores fora da faixa em vez de estourar', () => {
-    const decoded = decodeRecipe('#v=1&s=x&n=999&c=-5&k=inexistente')
-    expect(decoded?.policy.length).toBe(64)
+  it('recusa a receita inteira quando um parâmetro presente é inválido', () => {
+    const invalid = [
+      '#v=1&s=x&n=999', // fora da faixa
+      '#v=1&s=x&n=4', // abaixo do mínimo: antes virava 6 em silêncio
+      '#v=1&s=x&n=16abc', // parseInt aceitava
+      '#v=1&s=x&n=0x20',
+      '#v=1&s=x&n=1e3',
+      '#v=1&s=x&n=-5',
+      '#v=1&s=x&n=NaN',
+      '#v=1&s=x&c=-5',
+      '#v=1&s=x&c=0',
+      '#v=1&s=x&c=99999999',
+      '#v=1&s=x&f=1', // flags curtas ativavam tudo
+      '#v=1&s=x&f=xxxx',
+      '#v=1&s=x&y=outro',
+      '#v=1&s=x&x=2',
+      '#v=1&s=x&k=inexistente',
+      '#v=1&s=x&n=16&n=6', // parâmetro repetido
+    ]
+    for (const fragment of invalid) expect(decodeRecipe(fragment), fragment).toBeNull()
+  })
+
+  it('não aceita chaves herdadas do protótipo como perfil de custo', () => {
+    for (const k of ['toString', 'constructor', '__proto__', 'hasOwnProperty', 'valueOf']) {
+      expect(decodeRecipe(`#v=1&s=x&k=${k}`), k).toBeNull()
+    }
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined()
+  })
+
+  it('recusa texto longo demais e fragmento enorme', () => {
+    expect(decodeRecipe(`#v=1&s=${'a'.repeat(300)}`)).toBeNull()
+    expect(decodeRecipe(`#v=1&s=x&u=${'a'.repeat(5000)}`)).toBeNull()
+  })
+
+  it('usa os padrões quando o parâmetro está ausente', () => {
+    const decoded = decodeRecipe('#v=1&s=x.com')
+    expect(decoded?.policy.length).toBe(16)
     expect(decoded?.counter).toBe(1)
     expect(decoded?.cost).toBe('balanced')
+  })
+
+  it('marca como fraca a receita curta ou com custo "fast"', () => {
+    expect(isWeakRecipe(decodeRecipe('#v=1&s=x&n=6&f=0010&k=fast')!)).toBe(true)
+    expect(isWeakRecipe(decodeRecipe('#v=1&s=x&n=8')!)).toBe(true)
+    expect(isWeakRecipe(decodeRecipe('#v=1&s=x&n=16&k=fast')!)).toBe(true)
+    expect(isWeakRecipe(decodeRecipe('#v=1&s=x&n=16')!)).toBe(false)
   })
 })
