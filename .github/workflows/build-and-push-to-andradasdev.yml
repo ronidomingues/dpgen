@@ -11,13 +11,26 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# Mínimo necessário: o job só lê o código. O token que escreve no repositório de
+# destino NÃO é o GITHUB_TOKEN; ele aparece só no último passo (veja abaixo).
+permissions:
+  contents: read
+
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # assinatura da proveniência (attestation)
+      attestations: write
     steps:
-      - uses: actions/checkout@v5
+      # Todas as actions fixadas por SHA de commit (o comentário diz a versão):
+      # uma tag móvel (v5) poderia ser reapontada para código malicioso.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           # Node 24+: a implementação de referência usa o Argon2id nativo, e é
           # ela que gera os vetores contra os quais o app é testado.
@@ -35,21 +48,40 @@ jobs:
       - name: Testes
         run: npm test
 
+      - name: Auditar dependências de produção
+        run: npm audit --omit=dev
+
       - name: Build
         run: npm run build
         env:
           # O Pages de destino serve a partir de andradasdev/dpgen, então o
-          # base path reflete o nome DESSE repo — não do repo fonte. Como os
-          # nomes coincidem (dpgen nos dois lados) isso dá na mesma aqui, mas
-          # é bom fixar explicitamente para não quebrar se um dos dois for
-          # renomeado no futuro.
+          # base path reflete o nome DESSE repo — não do repo fonte.
           BASE_PATH: /dpgen/
 
-      - name: Publicar dist em andradasdev/dpgen
-        uses: peaceiris/actions-gh-pages@v4
+      # Proveniência assinada: liga cada arquivo publicado a este commit e a
+      # este workflow (verificável com `gh attestation verify`).
+      - name: Atestar a proveniência do dist
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          personal_token: ${{ secrets.DPGEN_ANDRADASDEV }}
-          external_repository: andradasdev/dpgen
-          publish_branch: main
-          publish_dir: ./dist
-          force_orphan: true
+          subject-path: dist/**
+
+      # O token de escrita no destino (secret DPGEN_ANDRADASDEV) só é visto por
+      # este passo, que usa apenas o git. Antes, uma action de terceiros
+      # (peaceiris/actions-gh-pages) o recebia: se ela fosse comprometida, o
+      # atacante trocaria o JavaScript servido.
+      - name: Publicar dist em andradasdev/dpgen
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DPGEN_ANDRADASDEV }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          auth="$(printf 'x-access-token:%s' "$DEPLOY_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          cd dist
+          git init -q -b main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "deploy: ${GITHUB_REPOSITORY}@${SOURCE_SHA}"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth}" \
+            push --force https://github.com/andradasdev/dpgen.git main

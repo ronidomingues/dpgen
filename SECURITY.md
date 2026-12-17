@@ -42,20 +42,23 @@ anterior. Ganho: independência matemática entre variantes. Custo: o usuário
 precisa lembrar o formato exato. Mitigação: o botão "copiar link com os
 parâmetros" grava a receita numa URL — sem o segredo.
 
-### A impressão digital usa um hash rápido
+### A impressão digital (conferência da mestra)
 
-`HMAC-SHA-256(mestra, rótulo)` responde em microssegundos, o que permite mostrar
-a marca enquanto o usuário digita, antes de qualquer derivação. Custo: são 24
-bits de um hash rápido da mestra visíveis na tela. Numa foto ou gravação de
-tela, isso vira um oráculo barato para testar palpites offline.
+Sem uma conferência, uma mestra digitada errada gera em silêncio uma senha errada.
+O escudo ao lado do campo mostra três símbolos derivados da mestra por 10 segundos.
 
-Por isso a marca é desligável nas opções avançadas e a interface avisa para não
-compartilhá-la. Quem tem um modelo de ameaça que inclui câmeras ou captura de
-tela deve desligá-la.
+A auditoria de segurança de 2026-12-17 mostrou que a versão anterior (HMAC rápido,
+recalculado a cada tecla) permitia a quem filmasse a tela recuperar a mestra
+caractere a caractere em segundos. Hoje a marca só é calculada **sob demanda**,
+nunca durante a digitação, e usa **Argon2id** com sal próprio, então testar um
+palpite contra ela custa o mesmo que testar uma senha real. Resta o custo de
+privacidade de 24 bits visíveis da mestra completa: não fotografe nem
+compartilhe a marca, e evite-a perto de câmeras.
 
 ### Limpeza da área de transferência
 
-A cópia da senha tenta sobrescrever a área de transferência após 30 segundos.
+A cópia da senha tenta sobrescrever a área de transferência após 30 segundos (e na
+hora, em "Limpar tudo").
 É melhor-esforço: vários navegadores só permitem escrever no clipboard durante
 um gesto do usuário, e o histórico de clipboard do sistema operacional pode ter
 guardado a senha antes disso. A interface diz que *tenta*, não que garante.
@@ -75,11 +78,39 @@ página não faz nenhuma requisição a terceiros.
 
 O build de produção declara uma CSP restritiva
 (`default-src 'none'`, `script-src 'self' 'wasm-unsafe-eval'`), sem CDN, sem
-analytics e sem host externo de fontes.
+analytics e sem host externo de fontes. O site é servido pelo GitHub Pages, que não
+permite cabeçalhos HTTP: a CSP vai em `<meta>`, e `frame-ancestors` é **ignorada**
+nesse formato. Por isso `public/frame-guard.js` apaga a página se ela for embutida
+num `<iframe>` de outra origem (anti-clickjacking).
+
+Links de receita (`#v=1&...`) são validados com rigor: um parâmetro inválido recusa
+a receita inteira, e um link que gera uma senha mais fraca que a padrão (curta ou
+com o perfil Rápido) mostra um aviso antes de gerar.
+
+## Algoritmo `dpgen:v2`
+
+A auditoria de 2026-12-17 encontrou uma ambiguidade no formato do salt do `v1`
+(um separador fixo permitia colisão entre serviço e login) e texto Unicode
+malformado sendo trocado em silêncio. O `v2` prefixa o tamanho de cada campo e
+recusa texto malformado. O `v1` foi descartado por decisão do dono; senhas geradas
+por ele não são reproduzíveis. Detalhes em [`spec/dpgen-v2.md`](spec/dpgen-v2.md).
+
+## Entrega e cadeia de suprimentos
+
+O código vive em `ronidomingues/dpgen` e um workflow publica o `dist/` em
+`andradasdev/dpgen`. As actions são fixadas por SHA, o `GITHUB_TOKEN` tem permissão
+mínima, o token de escrita no destino só é visto por um passo de `git push` (nenhuma
+action de terceiros o recebe), as dependências de produção são auditadas a cada
+deploy e a proveniência do `dist/` é atestada
+(`gh attestation verify <arquivo> --repo ronidomingues/dpgen`). O build é
+reprodutível: o mesmo commit gera os mesmos arquivos.
 
 ## Relatando um problema
 
-Abra uma issue no repositório. Para uma falha que afete senhas já geradas,
-descreva o impacto sobre a reprodutibilidade — mudar o algoritmo invalida todas
-as senhas em uso, então a correção quase certamente precisa nascer como
-`dpgen:v2`, coexistindo com a v1.
+**Vulnerabilidade:** use o relato privado do GitHub, em
+<https://github.com/ronidomingues/dpgen/security/advisories/new>. **Não abra uma
+issue pública** para falhas de segurança.
+
+Para uma falha que afete senhas já geradas, descreva o impacto sobre a
+reprodutibilidade — mudar o algoritmo invalida todas as senhas em uso, então a
+correção exige uma nova versão do algoritmo.
