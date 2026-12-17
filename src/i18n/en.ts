@@ -57,6 +57,52 @@ export const en: Dictionary = {
       hide: 'Hide master password',
     },
 
+    meter: {
+      title: 'Password strength',
+      bits: (bits: number) => `${Math.round(bits)} bits of entropy`,
+      levels: {
+        weak: 'Weak',
+        fair: 'Fair',
+        good: 'Strong',
+        excellent: 'Excellent',
+      },
+      scaleLabel: 'Scale from 0 to 128 bits',
+      crack: {
+        lead: 'Average time for an attacker to succeed:',
+        instant: 'less than 1 second',
+        seconds: (n: string) => `${n} seconds`,
+        minutes: (n: string) => `${n} minutes`,
+        hours: (n: string) => `${n} hours`,
+        days: (n: string) => `${n} days`,
+        years: (n: string) => `${n} years`,
+        universe: 'longer than the age of the universe',
+        assumption: 'at 1 trillion guesses per second',
+      },
+      tip: (length: number, level: string) =>
+        `To reach “${level}”, use at least ${length} characters.`,
+      tipImpossible: 'Even at the maximum length, this format does not reach “Strong”. Enable more character types.',
+      whatIs: 'What is entropy?',
+      explain: {
+        intro:
+          'Entropy measures how unpredictable a password is, in bits. Each extra bit doubles the number of combinations an attacker would have to try: 40 bits is about 1 trillion possibilities, and 80 bits is 1 trillion times more than that.',
+        calc: (perChar: string | null) =>
+          `Here it is computed from the format you chose: the length, the allowed character types and the rule of having at least one of each type.${perChar ? ` Each extra character adds about ${perChar} bits: a longer password is worth more than swapping symbols.` : ''}`,
+        scaleTitle: 'How to read the scale',
+        scale: [
+          { range: 'Below 60 bits', name: 'Weak', text: 'Can fall to a dedicated attack. At most good for PINs and local-only locks.' },
+          { range: '60 to 79 bits', name: 'Fair', text: 'Withstands common attacks, but not one with a lot of hardware.' },
+          { range: '80 to 109 bits', name: 'Strong', text: 'Suitable for most accounts, including email and banking.' },
+          { range: '110 bits or more', name: 'Excellent', text: 'Beyond any known brute-force attack. For what must not leak.' },
+        ],
+        limitsTitle: 'What it does not tell you',
+        limits: [
+          'It measures the generated password, not your master password. The real security of your accounts is that of the weakest link: with a weak master, someone who discovers one generated password can try to guess the master. Argon2id makes each guess more expensive, but does not turn a weak master into a strong one.',
+          'It also does not protect against phishing, malware on your device, or sites that store passwords insecurely.',
+          'The estimated time assumes 1 trillion guesses per second and that the attacker succeeds, on average, halfway through the possibilities. It is a comparison, not a guarantee: well-built sites limit attempts, and hardware improves over the years.',
+        ],
+      },
+    },
+
     linkWarning: 'These settings came from a link and produce a weaker password than the default (short, or with the Fast profile). Check them before using it on an important account.',
 
     fingerprint: {
@@ -179,13 +225,6 @@ export const en: Dictionary = {
       clipboardNote:
         'We try to clear the clipboard after 30 seconds — not every browser allows it.',
       elapsed: (ms: number) => `derived in ${(ms / 1000).toFixed(1)} s`,
-      entropy: (bits: number) => `${Math.round(bits)} bits of entropy`,
-      strength: {
-        weak: 'Weak',
-        fair: 'Fair',
-        good: 'Strong',
-        excellent: 'Excellent',
-      },
       recipe: 'Copy link with these parameters',
       recipeCopied: 'Link copied!',
       recipeNote:

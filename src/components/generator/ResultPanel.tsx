@@ -1,34 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '../../i18n/I18nProvider'
 import { useClipboard } from '../../hooks/useClipboard'
-import { entropyBits } from '../../crypto/render'
-import type { Policy } from '../../crypto/spec'
 import { Button, IconButton, cx } from '../ui/primitives'
 import { CheckIcon, CopyIcon, EyeIcon, EyeOffIcon, LinkIcon } from '../ui/icons'
 
 interface ResultPanelProps {
   password: string
   elapsedMs: number
-  policy: Policy
   stale: boolean
   recipeUrl: string
-}
-
-type Strength = 'weak' | 'fair' | 'good' | 'excellent'
-
-/** Faixas usuais para entropia de senha; servem como sinal, não como promessa. */
-function strengthOf(bits: number): Strength {
-  if (bits < 60) return 'weak'
-  if (bits < 80) return 'fair'
-  if (bits < 110) return 'good'
-  return 'excellent'
-}
-
-const STRENGTH_STYLES: Record<Strength, { bar: string; text: string; fill: number }> = {
-  weak: { bar: 'bg-danger', text: 'text-danger', fill: 25 },
-  fair: { bar: 'bg-warn', text: 'text-warn', fill: 50 },
-  good: { bar: 'bg-ok', text: 'text-ok', fill: 75 },
-  excellent: { bar: 'bg-signature', text: 'text-accent-fg', fill: 100 },
 }
 
 /** Colorir por classe torna a leitura manual da senha muito menos penosa. */
@@ -41,7 +21,6 @@ function classOf(char: string): string {
 export function ResultPanel({
   password,
   elapsedMs,
-  policy,
   stale,
   recipeUrl,
 }: ResultPanelProps) {
@@ -52,10 +31,6 @@ export function ResultPanel({
 
   // Uma senha nova sempre começa oculta, mesmo que a anterior estivesse visível.
   useEffect(() => setRevealed(false), [password])
-
-  const bits = entropyBits(policy)
-  const strength = strengthOf(bits)
-  const style = STRENGTH_STYLES[strength]
 
   return (
     <section
@@ -100,23 +75,6 @@ export function ResultPanel({
         >
           {revealed ? <EyeOffIcon className="size-5" /> : <EyeIcon className="size-5" />}
         </IconButton>
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <div className="flex min-w-32 flex-1 items-center gap-2">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
-            <div
-              className={cx('h-full rounded-full transition-all', style.bar)}
-              style={{ width: `${style.fill}%` }}
-            />
-          </div>
-          <span className={cx('text-xs font-medium', style.text)}>
-            {t.gen.result.strength[strength]}
-          </span>
-        </div>
-        <span className="text-xs text-fg-subtle tabular-nums">
-          {t.gen.result.entropy(bits)}
-        </span>
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2">

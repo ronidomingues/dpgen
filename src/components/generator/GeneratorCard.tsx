@@ -29,6 +29,7 @@ import {
 } from '../ui/icons'
 import { FingerprintCheck } from './Fingerprint'
 import { AdvancedOptions } from './AdvancedOptions'
+import { EntropyMeter } from './EntropyMeter'
 import { ResultPanel } from './ResultPanel'
 
 /** Assinatura das entradas — usada só para detectar que o resultado ficou velho. */
@@ -298,6 +299,9 @@ export function GeneratorCard() {
         </div>
         </div>
 
+        {/* O medidor fica fora das opções avançadas: a força é sempre visível. */}
+        <EntropyMeter policy={policy} />
+
         <Disclosure
           open={advancedOpen}
           onToggle={() => setAdvancedOpen((value) => !value)}
@@ -369,7 +373,6 @@ export function GeneratorCard() {
           <ResultPanel
             password={result.password}
             elapsedMs={result.elapsedMs}
-            policy={policy}
             stale={stale}
             recipeUrl={recipeUrl(
               { service, login, counter, policy, cost },

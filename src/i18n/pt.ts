@@ -55,6 +55,52 @@ export const pt = {
       hide: 'Ocultar senha-mestra',
     },
 
+    meter: {
+      title: 'Força da senha',
+      bits: (bits: number) => `${Math.round(bits)} bits de entropia`,
+      levels: {
+        weak: 'Fraca',
+        fair: 'Razoável',
+        good: 'Forte',
+        excellent: 'Excelente',
+      },
+      scaleLabel: 'Escala de 0 a 128 bits',
+      crack: {
+        lead: 'Tempo médio para um atacante acertar:',
+        instant: 'menos de 1 segundo',
+        seconds: (n: string) => `${n} segundos`,
+        minutes: (n: string) => `${n} minutos`,
+        hours: (n: string) => `${n} horas`,
+        days: (n: string) => `${n} dias`,
+        years: (n: string) => `${n} anos`,
+        universe: 'mais que a idade do universo',
+        assumption: 'a 1 trilhão de tentativas por segundo',
+      },
+      tip: (length: number, level: string) =>
+        `Para chegar a “${level}”, use pelo menos ${length} caracteres.`,
+      tipImpossible: 'Mesmo no comprimento máximo, este formato não chega a “Forte”. Habilite mais tipos de caracteres.',
+      whatIs: 'O que é entropia?',
+      explain: {
+        intro:
+          'Entropia mede o quanto uma senha é imprevisível, em bits. Cada bit a mais dobra o número de combinações que um atacante teria de testar: 40 bits são cerca de 1 trilhão de possibilidades, e 80 bits são 1 trilhão de vezes mais que isso.',
+        calc: (perChar: string | null) =>
+          `Aqui a conta usa o formato que você escolheu: o comprimento, os tipos de caracteres permitidos e a regra de ter ao menos um de cada tipo.${perChar ? ` Cada caractere a mais soma cerca de ${perChar} bits: aumentar o comprimento vale mais que trocar de símbolos.` : ''}`,
+        scaleTitle: 'Como ler a escala',
+        scale: [
+          { range: 'Abaixo de 60 bits', name: 'Fraca', text: 'Pode cair num ataque dedicado. Serve, no máximo, para PINs e travas de uso local.' },
+          { range: '60 a 79 bits', name: 'Razoável', text: 'Aguenta ataques comuns, mas não o de quem tem muito hardware.' },
+          { range: '80 a 109 bits', name: 'Forte', text: 'Adequada para a maioria das contas, inclusive e-mail e banco.' },
+          { range: '110 bits ou mais', name: 'Excelente', text: 'Além de qualquer ataque de força bruta conhecido. Para o que não pode vazar.' },
+        ],
+        limitsTitle: 'O que ela não diz',
+        limits: [
+          'Ela mede a senha gerada, não a sua senha-mestra. A segurança real das suas contas é a do elo mais fraco: com uma mestra fraca, quem descobrir uma senha gerada pode tentar adivinhar a mestra. O Argon2id encarece cada tentativa, mas não transforma uma mestra fraca em forte.',
+          'Ela também não protege contra phishing, vírus no aparelho nem sites que guardam senhas de forma insegura.',
+          'O tempo estimado supõe 1 trilhão de tentativas por segundo e que o atacante acerta, em média, na metade das possibilidades. É uma comparação, e não uma garantia: sites bem feitos limitam tentativas, e o hardware melhora com os anos.',
+        ],
+      },
+    },
+
     linkWarning: 'Estas configurações vieram de um link e geram uma senha mais fraca que a padrão (curta ou com o perfil Rápido). Confira antes de usá-la numa conta importante.',
 
     fingerprint: {
@@ -177,13 +223,6 @@ export const pt = {
       clipboardNote:
         'Tentamos limpar a área de transferência em 30 segundos — nem todo navegador permite.',
       elapsed: (ms: number) => `derivada em ${(ms / 1000).toFixed(1)} s`,
-      entropy: (bits: number) => `${Math.round(bits)} bits de entropia`,
-      strength: {
-        weak: 'Fraca',
-        fair: 'Razoável',
-        good: 'Forte',
-        excellent: 'Excelente',
-      },
       recipe: 'Copiar link com os parâmetros',
       recipeCopied: 'Link copiado!',
       recipeNote:

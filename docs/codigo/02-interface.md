@@ -475,3 +475,23 @@ o conjunto encolhe a 70% e some (550–700 ms).
   `frame-ancestors`; este script, carregado antes do app, apaga a página se ela
   estiver dentro de um quadro e mostra só um link para abrir numa aba.
 - **Entropia exata** (`entropyBits`): por inclusão–exclusão, em vez da fórmula otimista.
+
+## Medidor de entropia
+
+`generator/EntropyMeter.tsx`, sempre visível no cartão (fora das opções avançadas) e
+reativo ao formato escolhido: não precisa gerar a senha para ver a força. Mostra:
+
+- a barra de 0 a 128 bits, com marcas nos cortes de 60, 80 e 110 bits, a faixa
+  (Fraca, Razoável, Forte, Excelente) e o `role="meter"` para leitores de tela;
+- os bits e o **tempo médio de ataque** (`crackTime`, em `crypto/strength.ts`):
+  2^(bits−1) tentativas a 1 trilhão por segundo, dito na própria tela como hipótese;
+- uma **dica** quando a força é menor que "Forte": o menor comprimento que a alcança
+  (`minLengthFor`) ou o aviso de que o formato não chega lá;
+- o adendo expansível **"O que é entropia?"**: o que é um bit, como a conta usa o
+  formato (e quantos bits cada caractere acrescenta, `bitsPerExtraChar`), como ler a
+  escala e **o que a entropia não diz** (mede a senha gerada, não a mestra; não protege
+  de phishing nem de site que guarda senha mal; a estimativa é comparação, não
+  garantia).
+
+A conta é a de `entropyBits` (exata, por inclusão–exclusão). O mini-medidor que existia
+no painel do resultado foi removido, para não haver dois indicadores.
