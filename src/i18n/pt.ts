@@ -38,7 +38,8 @@ export const pt = {
   },
 
   hero: {
-    title: 'A mesma senha, toda vez.',
+    title: 'A mesma senha,',
+    accent: 'toda vez.',
     subtitle: 'Calculada no seu navegador a partir da senha-mestra. Nada é salvo nem enviado.',
   },
 

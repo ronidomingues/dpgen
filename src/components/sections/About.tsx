@@ -76,7 +76,7 @@ export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => v
       onClick={(event) => {
         if (event.target === ref.current) onClose() // clique no fundo
       }}
-      className="m-auto max-h-[92dvh] w-[min(56rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-border bg-bg p-0 text-fg shadow-lift backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+      className="m-auto max-h-[92dvh] w-[min(56rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-border bg-surface p-0 text-fg shadow-lift backdrop:bg-black/60 backdrop:backdrop-blur-sm"
     >
       <div className="flex max-h-[92dvh] flex-col">
         <header className="flex items-center gap-2 border-b border-border px-4 py-3 sm:px-6">
@@ -111,7 +111,7 @@ export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => v
               className={cx(
                 '-mb-px h-11 shrink-0 border-b-2 px-3 text-sm font-medium whitespace-nowrap transition',
                 tab === index
-                  ? 'border-accent-fg text-fg'
+                  ? 'border-focus text-fg'
                   : 'border-transparent text-fg-muted hover:text-fg',
               )}
             >

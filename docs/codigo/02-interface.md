@@ -347,22 +347,35 @@ Verificado em navegador real: sem erros de console, sem rolagem horizontal em
 | [1 — Núcleo criptográfico](./01-nucleo-criptografico.md) | [Documentação](../README.md) | [3 — Idioma, tema e estado](./03-idioma-tema-estado.md) |
 
 
-## Identidade visual
+## Identidade visual (visual v2, a família do Cestou)
 
-O visual segue a marca da Andrada's Dev (direção *Dev Moderno*): fundo void, lima
-`#A3FF12` como cor de ação, violeta `#7C5CFF` como secundária, JetBrains Mono nos
-títulos e Inter no texto. Tudo nasce dos tokens de `index.css`:
+O visual segue o do Cestou v2, "sóbrio com assinatura vibrante": superfícies
+neutras e vidro, com a cor viva só no **degradê de assinatura**
+`#7C5CFF → #22D3EE → #A3FF12` (120°), nos pontos de ação e nos números que
+importam. Os valores vêm do `tokens.ts` do Cestou (branch `design/v2`) e ficam todos
+em `index.css`. Títulos em JetBrains Mono 800, texto em Inter, raio de 22 px nos
+cartões.
 
-| Token | Para quê |
+| Token / utilitário | Para quê |
 |---|---|
-| `--color-accent` | **Preenchimento** (botão principal, chip selecionado, barra). Sempre lima, com texto `--color-on-accent` (void) por cima |
-| `--color-accent-fg` | **Texto, foco e traço**. Lima no tema escuro; violeta-deep no claro, porque lima sobre fundo claro não passa em contraste |
-| `--color-accent-2` | Cor secundária (dígitos da senha, fim do fluxo). Violeta-soft no escuro, violeta-deep no claro |
+| `bg-signature` | Preenchimento: botão principal, chip selecionado, interruptor ligado, barra de força. Conteúdo sempre `#0A0A12` |
+| `text-signature` | Texto em degradê, só em destaques (a palavra "toda vez." do título). No claro usa a versão escurecida, para passar no AA |
+| `--color-accent-fg` | Texto e traço em violeta (`#AE9AFF` no escuro, `#5B3EE0` no claro) |
+| `--color-accent-2` | Ciano dos dígitos da senha (`#22D3EE` / `#0E7490`) |
+| `--color-focus` | Anel de foco em ciano |
+| `--color-field-border` | Borda dos campos, 3:1 contra o fundo (WCAG 1.4.11) |
+| `surface-card` | Vidro: gradiente branco translúcido, borda de 1 px e brilho no topo. Os diálogos e campos são sólidos |
+| `--blob-1..3` | As três manchas de luz do fundo (violeta, ciano e lima), estáticas |
 
-O escuro é o tema da marca; o claro segue a regra do manual (lima só como
-preenchimento). Não há gradientes: a marca os proíbe. O ícone (`BrandMark`,
-`public/icons/`) é um cadeado na paleta da marca, com o cursor violeta como
-fechadura, e não muda com o tema.
+Fundo `#0A0A12` no escuro e `#F4F4F8` no claro. A marca d'água lima fica só na
+assinatura do dono do rodapé (manual da marca), e o logo da empresa nunca leva
+efeito.
+
+**Ícone.** `public/icons/favicon.svg` é a fonte: tile `#0A0A12`, cadeado em
+contorno com o degradê de assinatura e três barras (violeta, ciano, lima) por
+dentro, como a cesta do Cestou. O arco é aberto de propósito. `BrandMark`
+(`ui/icons.tsx`) repete o desenho. Os PNGs (192, 512, 180 do iOS e o maskable) saem
+de `bash scripts/gerar-icones.sh` (requer Inkscape): edite o SVG, nunca os PNGs.
 
 ## Instalação como app (PWA)
 

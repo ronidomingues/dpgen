@@ -49,11 +49,11 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Tokens de tema — Andrada's Dev, direção "Dev Moderno"
-   Fonte: brand-manual/01-marca/paleta (andradasdev-tokens.css).
-   Escuro é o tema da marca; o claro segue a regra do manual: lima só como
-   PREENCHIMENTO (com texto void por cima) e violeta-deep para texto e foco.
-   Regra 90/10: neutros dominam, lima marca um ponto de ação por tela.
+   Tokens de tema — visual v2 da família Andrada's Dev (o mesmo do Cestou):
+   "sóbrio com assinatura vibrante". Superfícies neutras e vidro; a cor viva
+   fica só no degradê de assinatura (#7C5CFF → #22D3EE → #A3FF12, 120°), nos
+   pontos de ação e nos números que importam. Valores do `tokens.ts` do Cestou.
+   Conteúdo sobre o degradê é sempre #0A0A12.
    --------------------------------------------------------------------------- */
 
 @theme {
@@ -62,91 +62,141 @@
   --font-mono: 'JetBrains Mono Variable', 'Fira Code', ui-monospace, 'SF Mono', Menlo,
     Consolas, monospace;
 
-  /* Tema claro (documento) */
-  --color-bg: #f7f7fa;
-  --color-bg-deep: #ececf2;
+  /* Modo claro */
+  --color-bg: #f4f4f8;
+  --color-bg-deep: #e6e6ef;
   --color-surface: #ffffff;
-  --color-surface-2: #f0f0f5;
-  --color-border: #dddde5;
-  --color-border-strong: #c3c3cf;
-  --color-fg: #0d0d0f;
+  --color-surface-2: #eeeef5;
+  --color-border: #dcdce6;
+  --color-border-strong: #b4b4c6;
+  --color-field-border: #7c7c8e; /* 3:1 sobre o fundo (WCAG 1.4.11) */
+  --color-fg: #12121a;
   --color-fg-muted: #4a4a58;
-  --color-fg-subtle: #5f5f6e;
+  --color-fg-subtle: #5a5a68;
 
-  /* accent = preenchimento (botões, chips, barras). accent-fg = texto, foco e traço. */
-  --color-accent: #a3ff12;
+  /* accent = violeta sólido (traço e fallback); accent-fg = texto/foco; accent-2 = ciano dos números */
+  --color-accent: #7c5cff;
   --color-accent-fg: #5b3ee0;
-  --color-accent-2: #5b3ee0;
-  --color-accent-soft: #eeeaff;
-  --color-on-accent: #0d0d0f;
+  --color-accent-2: #0e7490;
+  --color-accent-soft: #efebff;
+  --color-on-accent: #0a0a12;
+  --color-focus: #0891b2;
+  --color-lime: #a3ff12; /* só na assinatura do dono (manual da marca) */
 
-  --color-ok: #137a43;
+  --color-ok: #1a7f45;
   --color-warn: #9a5b00;
-  --color-danger: #c4182b;
+  --color-danger: #c92a3b;
 
-  /* Raios da marca: 4, 8, 14 e 22 px. */
+  /* Gradiente de assinatura: preenchimento (vivo) e texto (escurecido no claro, para o AA). */
+  --signature: linear-gradient(120deg, #7c5cff 0%, #22d3ee 55%, #a3ff12 100%);
+  --signature-text: linear-gradient(120deg, #5b3ee0 0%, #0891b2 60%, #4d9900 100%);
+
+  /* Vidro: gradiente branco translúcido, borda de 1 px e brilho no topo. */
+  --glass-top: rgb(255 255 255 / 0.92);
+  --glass-bottom: rgb(255 255 255 / 0.66);
+  --glass-border: rgb(255 255 255 / 0.95);
+  --glass-shine: rgb(255 255 255 / 1);
+  --glass-shadow: rgb(60 40 140 / 0.35);
+  --glass-bar: rgb(255 255 255 / 0.62);
+
+  /* Manchas de luz do fundo (modo claro). */
+  --blob-1: rgb(185 168 255 / 0.6);
+  --blob-2: rgb(155 239 255 / 0.5);
+  --blob-3: rgb(217 255 158 / 0.6);
+
+  /* Raios da marca: 8, 12, 22 e pílula. */
   --radius-lg: 0.5rem;
-  --radius-xl: 0.875rem;
+  --radius-xl: 0.75rem;
   --radius-2xl: 1.375rem;
   --radius-card: 1.375rem;
 
-  --shadow-card: 0 1px 2px rgb(13 13 15 / 0.05), 0 12px 32px -12px rgb(13 13 15 / 0.16);
-  --shadow-lift: 0 2px 4px rgb(13 13 15 / 0.06), 0 24px 56px -20px rgb(13 13 15 / 0.28);
-  --shadow-glow: 0 0 0 1px rgb(163 255 18 / 0.5), 0 8px 28px -8px rgb(163 255 18 / 0.45);
+  --shadow-card: 0 1px 2px rgb(20 20 40 / 0.05), 0 16px 36px -16px rgb(60 40 140 / 0.3);
+  --shadow-lift: 0 2px 4px rgb(20 20 40 / 0.06), 0 24px 56px -20px rgb(60 40 140 / 0.4);
+  --shadow-glow: 0 0 0 1px rgb(34 211 238 / 0.45), 0 10px 30px -8px rgb(124 92 255 / 0.55);
 }
 
 /* Escuro por preferência do sistema, a menos que o usuário tenha forçado claro. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-bg: #0d0d0f;
-    --color-bg-deep: #08080a;
-    --color-surface: #16161a;
-    --color-surface-2: #1f1f25;
-    --color-border: #2a2a32;
-    --color-border-strong: #3b3b46;
-    --color-fg: #e8e8ed;
-    --color-fg-muted: #a9a9b8;
-    --color-fg-subtle: #8a8a99;
+    --color-bg: #0a0a12;
+    --color-bg-deep: #06060c;
+    --color-surface: #1c1c28;
+    --color-surface-2: #232333;
+    --color-border: #2c2c3c;
+    --color-border-strong: #44445a;
+    --color-field-border: #7a7a90;
+    --color-fg: #ededf3;
+    --color-fg-muted: #a8a8b8;
+    --color-fg-subtle: #8f8fa2;
 
-    --color-accent: #a3ff12;
-    --color-accent-fg: #a3ff12;
-    --color-accent-2: #a38cff;
-    --color-accent-soft: #1a2608;
-    --color-on-accent: #0d0d0f;
+    --color-accent: #7c5cff;
+    --color-accent-fg: #ae9aff;
+    --color-accent-2: #22d3ee;
+    --color-accent-soft: #1b1833;
+    --color-focus: #22d3ee;
 
     --color-ok: #3ddc84;
-    --color-warn: #ffb020;
-    --color-danger: #ff4d5e;
+    --color-warn: #ffc55c;
+    --color-danger: #ff8692;
 
-    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.7);
+    --signature-text: linear-gradient(120deg, #a28bff 0%, #22d3ee 55%, #a3ff12 100%);
+
+    --glass-top: rgb(255 255 255 / 0.1);
+    --glass-bottom: rgb(255 255 255 / 0.035);
+    --glass-border: rgb(255 255 255 / 0.13);
+    --glass-shine: rgb(255 255 255 / 0.18);
+    --glass-shadow: rgb(0 0 0 / 0.6);
+    --glass-bar: rgb(28 28 40 / 0.55);
+
+    --blob-1: rgb(124 92 255 / 0.55);
+    --blob-2: rgb(34 211 238 / 0.35);
+    --blob-3: rgb(163 255 18 / 0.22);
+
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -16px rgb(0 0 0 / 0.7);
     --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.5), 0 28px 64px -24px rgb(0 0 0 / 0.85);
+    --shadow-glow: 0 0 0 1px rgb(34 211 238 / 0.4), 0 10px 32px -8px rgb(124 92 255 / 0.65);
   }
 }
 
 /* Escolha explícita do usuário vence a preferência do sistema nos dois sentidos. */
 :root[data-theme='dark'] {
-  --color-bg: #0d0d0f;
-  --color-bg-deep: #08080a;
-  --color-surface: #16161a;
-  --color-surface-2: #1f1f25;
-  --color-border: #2a2a32;
-  --color-border-strong: #3b3b46;
-  --color-fg: #e8e8ed;
-  --color-fg-muted: #a9a9b8;
-  --color-fg-subtle: #8a8a99;
+  --color-bg: #0a0a12;
+  --color-bg-deep: #06060c;
+  --color-surface: #1c1c28;
+  --color-surface-2: #232333;
+  --color-border: #2c2c3c;
+  --color-border-strong: #44445a;
+  --color-field-border: #7a7a90;
+  --color-fg: #ededf3;
+  --color-fg-muted: #a8a8b8;
+  --color-fg-subtle: #8f8fa2;
 
-  --color-accent: #a3ff12;
-  --color-accent-fg: #a3ff12;
-  --color-accent-2: #a38cff;
-  --color-accent-soft: #1a2608;
-  --color-on-accent: #0d0d0f;
+  --color-accent: #7c5cff;
+  --color-accent-fg: #ae9aff;
+  --color-accent-2: #22d3ee;
+  --color-accent-soft: #1b1833;
+  --color-focus: #22d3ee;
 
   --color-ok: #3ddc84;
-  --color-warn: #ffb020;
-  --color-danger: #ff4d5e;
+  --color-warn: #ffc55c;
+  --color-danger: #ff8692;
 
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.7);
+  --signature-text: linear-gradient(120deg, #a28bff 0%, #22d3ee 55%, #a3ff12 100%);
+
+  --glass-top: rgb(255 255 255 / 0.1);
+  --glass-bottom: rgb(255 255 255 / 0.035);
+  --glass-border: rgb(255 255 255 / 0.13);
+  --glass-shine: rgb(255 255 255 / 0.18);
+  --glass-shadow: rgb(0 0 0 / 0.6);
+  --glass-bar: rgb(28 28 40 / 0.55);
+
+  --blob-1: rgb(124 92 255 / 0.55);
+  --blob-2: rgb(34 211 238 / 0.35);
+  --blob-3: rgb(163 255 18 / 0.22);
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -16px rgb(0 0 0 / 0.7);
   --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.5), 0 28px 64px -24px rgb(0 0 0 / 0.85);
+  --shadow-glow: 0 0 0 1px rgb(34 211 238 / 0.4), 0 10px 32px -8px rgb(124 92 255 / 0.65);
 }
 
 /* ---------------------------------------------------------------------------
@@ -175,26 +225,19 @@
   }
 
   body {
+    min-height: 100dvh;
     background-color: var(--color-bg);
     color: var(--color-fg);
     font-family: var(--font-sans);
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
-    /* Brilhos de acento no topo. Em px, e não em %, porque a porcentagem é
-       relativa à altura TOTAL da página — numa landing longa isso tingiria a
-       página inteira em vez de iluminar só o cabeçalho. */
+    /* Manchas de luz atrás do vidro (as três do Cestou v2). Em px, e não em %,
+       porque a porcentagem é relativa à altura TOTAL da página. */
     background-image:
-      radial-gradient(
-        ellipse 900px 520px at 12% -160px,
-        color-mix(in oklab, #7c5cff 9%, transparent),
-        transparent
-      ),
-      radial-gradient(
-        ellipse 700px 420px at 92% -80px,
-        color-mix(in oklab, #a3ff12 3%, transparent),
-        transparent
-      );
+      radial-gradient(circle 340px at -40px -20px, var(--blob-1), transparent 70%),
+      radial-gradient(circle 300px at calc(100% + 60px) 360px, var(--blob-2), transparent 70%),
+      radial-gradient(circle 280px at -50px calc(100% - 160px), var(--blob-3), transparent 70%);
     background-repeat: no-repeat;
     background-attachment: scroll;
   }
@@ -215,7 +258,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent-fg);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
     border-radius: 0.375rem;
   }
@@ -237,11 +280,33 @@
    Utilitários do projeto
    --------------------------------------------------------------------------- */
 
+/* Vidro simulado (receita do Cestou): gradiente translúcido, borda de 1 px e
+   linha de brilho no topo. O desfoque é leve e só onde há algo atrás para borrar. */
 @utility surface-card {
-  background-color: color-mix(in oklab, var(--color-surface) 88%, transparent);
-  border: 1px solid var(--color-border);
+  position: relative;
+  background-image: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    0 18px 40px -18px var(--glass-shadow);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* Preenchimento de assinatura: botão principal, chip ativo, interruptor, barras. */
+@utility bg-signature {
+  background-image: var(--signature);
+  background-origin: border-box;
+  background-clip: border-box;
+  color: var(--color-on-accent);
+}
+
+/* Texto em gradiente: só em destaques e números grandes. */
+@utility text-signature {
+  background-image: var(--signature-text);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
 }
 
 /* Cursor do símbolo da marca: o bloco violeta que pisca no fim do prompt. */

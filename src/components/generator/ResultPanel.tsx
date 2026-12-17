@@ -28,7 +28,7 @@ const STRENGTH_STYLES: Record<Strength, { bar: string; text: string; fill: numbe
   weak: { bar: 'bg-danger', text: 'text-danger', fill: 25 },
   fair: { bar: 'bg-warn', text: 'text-warn', fill: 50 },
   good: { bar: 'bg-ok', text: 'text-ok', fill: 75 },
-  excellent: { bar: 'bg-accent', text: 'text-accent-fg', fill: 100 },
+  excellent: { bar: 'bg-signature', text: 'text-accent-fg', fill: 100 },
 }
 
 /** Colorir por classe torna a leitura manual da senha muito menos penosa. */

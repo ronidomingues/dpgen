@@ -172,16 +172,40 @@ export const CloseIcon = (p: IconProps) => (
 )
 
 /**
- * Ícone do DPGen, na família visual da Andrada's Dev: tile void, cadeado lima
- * com o arco aberto de propósito (nada fica trancado em lugar nenhum) e o
- * cursor violeta da marca como buraco da fechadura. As cores são as da marca e
- * NÃO mudam com o tema.
+ * Ícone do DPGen, na família do Cestou v2: tile #0A0A12, cadeado em contorno
+ * com o degradê de assinatura e três barras coloridas por dentro. O arco é
+ * aberto de propósito. As cores são as da marca e NÃO mudam com o tema.
  */
 export const BrandMark = (p: IconProps) => (
-  <svg viewBox="0 0 256 256" role="img" aria-label="DPGen" {...p}>
-    <rect x="4" y="4" width="248" height="248" rx="66" fill="#0D0D0F" />
-    <path d="M86 118 V92 a42 42 0 0 1 84 0" fill="none" stroke="#A3FF12" strokeWidth="24" />
-    <rect x="60" y="118" width="136" height="98" rx="14" fill="#A3FF12" />
-    <rect x="111" y="150" width="34" height="34" rx="5" fill="#7C5CFF" />
+  <svg viewBox="0 0 1024 1024" role="img" aria-label="DPGen" {...p}>
+    <defs>
+      <linearGradient
+        id="dpgen-mark"
+        gradientUnits="userSpaceOnUse"
+        x1="290"
+        y1="250"
+        x2="734"
+        y2="730"
+      >
+        <stop offset="0" stopColor="#7C5CFF" />
+        <stop offset="0.55" stopColor="#22D3EE" />
+        <stop offset="1" stopColor="#A3FF12" />
+      </linearGradient>
+    </defs>
+    <rect width="1024" height="1024" rx="226" fill="#0A0A12" />
+    <g transform="translate(512 512) scale(1.1) translate(-512 -512)">
+      <path
+        d="M372 440 V372 A140 140 0 0 1 652 372 V374"
+        fill="none"
+        stroke="url(#dpgen-mark)"
+        strokeWidth="54"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <rect x="290" y="460" width="444" height="270" rx="64" fill="none" stroke="url(#dpgen-mark)" strokeWidth="50" />
+      <rect x="402" y="545" width="56" height="100" rx="16" fill="#7C5CFF" />
+      <rect x="484" y="545" width="56" height="100" rx="16" fill="#22D3EE" />
+      <rect x="566" y="545" width="56" height="100" rx="16" fill="#A3FF12" />
+    </g>
   </svg>
 )

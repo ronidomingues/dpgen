@@ -40,7 +40,8 @@ export const en: Dictionary = {
   },
 
   hero: {
-    title: 'The same password, every time.',
+    title: 'The same password,',
+    accent: 'every time.',
     subtitle: 'Computed in your browser from your master password. Nothing is saved or sent.',
   },
 

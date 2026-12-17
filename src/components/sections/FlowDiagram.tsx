@@ -23,6 +23,11 @@ export function FlowDiagram() {
           aria-label={d.title}
         >
           <defs>
+            <linearGradient id="ard-flow-accent" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#7C5CFF" />
+              <stop offset="55%" stopColor="#22D3EE" />
+              <stop offset="100%" stopColor="#A3FF12" />
+            </linearGradient>
             <marker
               id="ard-arrow"
               viewBox="0 0 10 10"
@@ -118,8 +123,8 @@ export function FlowDiagram() {
             width="132"
             height="90"
             rx="14"
-            fill="var(--color-accent-fg)"
-            opacity="0.14"
+            fill="url(#ard-flow-accent)"
+            opacity="0.16"
           />
           <rect
             x="404"
@@ -128,7 +133,7 @@ export function FlowDiagram() {
             height="90"
             rx="14"
             fill="none"
-            stroke="var(--color-accent-fg)"
+            stroke="url(#ard-flow-accent)"
             strokeWidth="2"
           />
           <text x="470" y="186" textAnchor="middle" className="fill-[var(--color-fg)] text-[15px] font-semibold">

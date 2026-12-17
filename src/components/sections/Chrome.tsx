@@ -23,7 +23,7 @@ export function TopBar({ onOpenAbout }: { onOpenAbout: () => void }) {
           <BrandMark className="size-9 shrink-0" />
           <span className="min-w-0">
             <span className="block truncate font-mono text-base font-extrabold tracking-tight text-fg">
-              dpgen<span className="cursor-blink ml-0.5 inline-block h-[0.9em] w-[0.5em] translate-y-[0.12em] rounded-[1px] bg-accent-2" aria-hidden="true" />
+              dpgen<span className="cursor-blink ml-0.5 inline-block h-[0.9em] w-[0.5em] translate-y-[0.12em] rounded-[1px] bg-accent" aria-hidden="true" />
             </span>
             <span className="hidden truncate text-xs text-fg-subtle sm:block">
               {t.brand.tagline}
@@ -35,7 +35,7 @@ export function TopBar({ onOpenAbout }: { onOpenAbout: () => void }) {
           <button
             type="button"
             onClick={() => void install.install()}
-            className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-accent px-3 text-sm font-semibold text-on-accent transition hover:brightness-105"
+            className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-signature px-3 text-sm font-semibold transition hover:shadow-glow"
           >
             <DownloadIcon className="size-5" />
             <span>{t.install.navAction}</span>
@@ -130,7 +130,7 @@ export function Hero() {
   return (
     <section className="pt-8 pb-5 sm:pt-12 sm:pb-6">
       <h1 className="text-2xl leading-tight font-extrabold tracking-tight text-balance text-fg sm:text-3xl">
-        {t.hero.title}
+        {t.hero.title} <span className="text-signature">{t.hero.accent}</span>
       </h1>
       <p className="mt-2 max-w-xl text-sm text-pretty text-fg-muted sm:text-base">
         {t.hero.subtitle}
@@ -157,7 +157,7 @@ export function Footer() {
         />
         {/* Assinatura do dono: filete lima de 4 px, nome em peso 700, cargo em
             mono maiúsculo com espaçamento de 0,12em (manual da marca, seções 5 e 6). */}
-        <p className="border-l-4 border-accent pl-3">
+        <p className="border-l-4 border-lime pl-3">
           <span className="block text-base leading-snug font-bold text-fg">
             Ronivaldo D. Andrade
           </span>
