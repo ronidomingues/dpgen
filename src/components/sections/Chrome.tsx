@@ -158,10 +158,10 @@ export function Footer() {
         {/* Assinatura do dono: filete lima de 4 px, nome em peso 700, cargo em
             mono maiúsculo com espaçamento de 0,12em (manual da marca, seções 5 e 6). */}
         <p className="border-l-4 border-lime pl-3">
-          <span className="block text-base leading-snug font-bold text-fg">
+          <span className="block text-sm leading-snug font-semibold text-fg-muted">
             Ronivaldo D. Andrade
           </span>
-          <span className="block font-mono text-[0.6875rem] font-medium tracking-[0.12em] text-fg-subtle uppercase">
+          <span className="block font-mono text-[0.625rem] font-medium tracking-[0.12em] text-fg-subtle uppercase">
             {t.footer.role}
           </span>
         </p>

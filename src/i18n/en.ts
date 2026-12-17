@@ -348,7 +348,7 @@ export const en: Dictionary = {
     disclaimer:
       'Free software, provided as is, without warranty. Review the code before trusting it with your accounts.',
     version: 'Version',
-    role: 'Owner · Dev',
+    role: 'Dev',
     by: 'by Andrada\'s Dev',
     offline: 'Works offline',
   },

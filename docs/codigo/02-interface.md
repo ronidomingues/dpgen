@@ -416,8 +416,8 @@ O **rodapé** só identifica a autoria: logo oficial da Andrada's Dev
 (`public/brand/`, cópias dos SVGs horizontais do manual, sem recolorir; o
 `Footer` escolhe `fundo-escuro` ou `fundo-claro` conforme o tema), a assinatura
 do dono, a versão e "© 2026 Andrada's Dev". A assinatura segue o manual da marca:
-filete lima de 4 px à esquerda, nome em peso 700 e o cargo em mono maiúsculo com
-`letter-spacing` de 0,12em. A versão vem do `package.json` por `define` no
+filete lima de 4 px à esquerda, nome discreto (menor que o logo, 14 px) e o cargo
+"Dev" em mono maiúsculo de 10 px com `letter-spacing` de 0,12em. A versão vem do `package.json` por `define` no
 `vite.config.ts` (`__APP_VERSION__`). A licença do repositório continua MIT.
 
 ## Convite para instalar o app
