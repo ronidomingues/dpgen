@@ -168,7 +168,7 @@ export function Footer() {
       </div>
       <div className="flex flex-col gap-1 font-mono text-xs text-fg-subtle">
         <p>
-          DPGen · {t.footer.version} {__APP_VERSION__} · dpgen:v1
+          DPGen · {t.footer.version} {__APP_VERSION__} · dpgen:v2
         </p>
         <p>© 2026 Andrada&apos;s Dev</p>
         <p className="flex items-center gap-2">

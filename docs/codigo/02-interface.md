@@ -457,3 +457,21 @@ o conjunto encolhe a 70% e some (550–700 ms).
 - Roda a cada carregamento completo da página, na web e no PWA. Nada é gravado.
 - Para conferir um quadro, abra uma página de teste com o mesmo markup, pause com
   `document.getAnimations()` e defina `currentTime` (o atraso já conta).
+
+## Endurecimentos da auditoria de segurança (2026-12-17)
+
+- **Conferência da mestra sob demanda** (`FingerprintCheck`): o escudo ao lado do
+  campo calcula a marca (Argon2id "fast", no worker), mostra por 10 s e some ao mudar
+  a mestra. Não há mais marca durante a digitação.
+- **Receita da URL estrita** (`decodeRecipe`): parâmetro presente e inválido recusa a
+  receita inteira (nada de ajuste silencioso); `k` só aceita chaves próprias; o link
+  que gera senha fraca (curta ou "fast") mostra um aviso (`isWeakRecipe`).
+- **Área de transferência** (`useClipboard`): o timer de limpeza vive no módulo, então
+  "Limpar tudo" (que desmonta o painel) não o cancela e ainda limpa na hora
+  (`clearClipboardNow`).
+- **Worker efêmero** (`useDerivation`): é encerrado quando o último pedido termina, e a
+  mestra não fica retida na memória dele.
+- **Anti-clickjacking** (`public/frame-guard.js`): a CSP em `<meta>` ignora
+  `frame-ancestors`; este script, carregado antes do app, apaga a página se ela
+  estiver dentro de um quadro e mostra só um link para abrir numa aba.
+- **Entropia exata** (`entropyBits`): por inclusão–exclusão, em vez da fórmula otimista.

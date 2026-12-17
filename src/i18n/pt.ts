@@ -55,11 +55,13 @@ export const pt = {
       hide: 'Ocultar senha-mestra',
     },
 
+    linkWarning: 'Estas configurações vieram de um link e geram uma senha mais fraca que a padrão (curta ou com o perfil Rápido). Confira antes de usá-la numa conta importante.',
+
     fingerprint: {
       label: 'Impressão digital',
-      hint: 'Estes três símbolos dependem só da sua senha-mestra. Memorize-os: se mudarem, você digitou errado.',
-      toggle: 'Mostrar impressão digital',
-      privacy: 'Não compartilhe nem fotografe esta marca.',
+      check: 'Conferir a senha-mestra',
+      hint: 'O escudo mostra, por 10 segundos, três símbolos que dependem só da sua senha-mestra. Memorize-os: se mudarem, você digitou errado.',
+      privacy: 'Não fotografe nem compartilhe esta marca.',
     },
 
     service: {
@@ -333,8 +335,8 @@ export const pt = {
         a: 'Todo o núcleo criptográfico cabe em cinco arquivos pequenos, a especificação está escrita em português e existe uma implementação de referência em Node com zero dependências. A suíte de testes compara as duas implementações caractere a caractere.',
       },
       {
-        q: 'O que é a impressão digital ao lado da senha-mestra?',
-        a: 'Três símbolos derivados só da sua mestra. Como eles aparecem antes de você gerar qualquer coisa, servem para pegar um erro de digitação na hora. Em compensação, expõem 24 bits de um hash rápido da mestra — por isso não devem ser fotografados nem compartilhados, e podem ser desligados.',
+        q: 'Para que serve o escudo ao lado da senha-mestra?',
+        a: 'Ele confere a sua mestra. Se você digitar errado, o DPGen não avisa: gera, em silêncio, outra senha, e você só descobre no login. Ao tocar no escudo, aparecem por 10 segundos três símbolos derivados só da sua mestra; se forem os de sempre, você digitou certo. Eles só aparecem quando você pede, custam o mesmo que testar uma senha de verdade e expõem 24 bits da mestra completa — por isso não devem ser fotografados nem compartilhados.',
       },
     ],
   },

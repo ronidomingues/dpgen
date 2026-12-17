@@ -7,6 +7,9 @@ import { VitePWA } from 'vite-plugin-pwa'
  * O app não fala com nenhum host além de si mesmo: fontes são auto-hospedadas,
  * o WASM do Argon2id vem embutido no bundle e não existe analytics.
  * `wasm-unsafe-eval` é o único afrouxamento, exigido para compilar o módulo WASM.
+ *
+ * `frame-ancestors` NÃO está aqui de propósito: em <meta> o navegador a ignora.
+ * A proteção contra embutir o site em <iframe> é `public/frame-guard.js`.
  */
 const CSP = [
   "default-src 'none'",
@@ -15,11 +18,10 @@ const CSP = [
   "font-src 'self'",
   "img-src 'self' data:",
   "connect-src 'self'",
-  "worker-src 'self' blob:",
+  "worker-src 'self'",
   "manifest-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",
-  "frame-ancestors 'none'",
 ].join('; ')
 
 /**

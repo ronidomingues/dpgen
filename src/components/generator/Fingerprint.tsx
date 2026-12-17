@@ -1,51 +1,74 @@
 import { useEffect, useState } from 'react'
-import { masterFingerprint, type FingerprintGlyph } from '../../crypto/fingerprint'
+import { useI18n } from '../../i18n/I18nProvider'
+import { glyphsFromBytes, type FingerprintGlyph } from '../../crypto/fingerprint'
+import { IconButton } from '../ui/primitives'
+import { ShieldIcon } from '../ui/icons'
+
+/** Quanto tempo a marca fica na tela depois de pedida. */
+export const FINGERPRINT_VISIBLE_MS = 10_000
 
 /**
- * Recalcula a impressão digital enquanto o usuário digita.
+ * Conferência SOB DEMANDA da senha-mestra.
  *
- * O HMAC custa microssegundos, mas ainda assim há um pequeno atraso: sem ele,
- * as formas piscariam a cada tecla e perderiam a função de "marca reconhecível".
+ * A marca NÃO é mais recalculada a cada tecla (isso expunha a marca de cada
+ * prefixo a quem filmasse a tela). Só aparece quando a pessoa toca no botão,
+ * some sozinha em 10 s e some na hora se a mestra mudar.
  */
-export function Fingerprint({ master }: { master: string }) {
+export function FingerprintCheck({
+  master,
+  request,
+}: {
+  master: string
+  request: (master: string) => Promise<Uint8Array>
+}) {
+  const { t } = useI18n()
   const [glyphs, setGlyphs] = useState<FingerprintGlyph[] | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  // Qualquer mudança na mestra apaga a marca: ela só vale para o texto conferido.
+  useEffect(() => setGlyphs(null), [master])
 
   useEffect(() => {
-    if (master.length === 0) {
-      setGlyphs(null)
-      return
-    }
-    let cancelled = false
-    const timer = setTimeout(() => {
-      masterFingerprint(master)
-        .then((next) => {
-          if (!cancelled) setGlyphs(next)
-        })
-        .catch(() => {
-          if (!cancelled) setGlyphs(null)
-        })
-    }, 180)
-    return () => {
-      cancelled = true
-      clearTimeout(timer)
-    }
-  }, [master])
+    if (!glyphs) return
+    const timer = setTimeout(() => setGlyphs(null), FINGERPRINT_VISIBLE_MS)
+    return () => clearTimeout(timer)
+  }, [glyphs])
 
-  // Com a mestra vazia não há marca a mostrar, e três círculos tracejados só
-  // roubariam largura do campo numa tela de 360 px.
-  if (!glyphs) return null
+  async function check() {
+    if (master.length === 0 || busy) return
+    setBusy(true)
+    try {
+      setGlyphs(glyphsFromBytes(await request(master)))
+    } catch {
+      setGlyphs(null)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
-    <div
-      className="flex h-9 items-center gap-1 rounded-lg bg-surface px-1.5"
-      // Decorativa para leitores de tela: descrevê-la em voz alta anunciaria
-      // justamente o que essa marca não deve ser dito em voz alta.
-      aria-hidden="true"
-    >
-      {glyphs.map((glyph, index) => (
-        <FingerprintShapeBox key={index} glyph={glyph} />
-      ))}
-    </div>
+    <>
+      {glyphs && (
+        <div
+          className="flex h-9 items-center gap-1 rounded-lg bg-surface-2 px-1.5"
+          // Decorativa para leitores de tela: descrevê-la em voz alta anunciaria
+          // justamente o que essa marca não deve ser dito em voz alta.
+          aria-hidden="true"
+        >
+          {glyphs.map((glyph, index) => (
+            <FingerprintShapeBox key={index} glyph={glyph} />
+          ))}
+        </div>
+      )}
+      <IconButton
+        label={t.gen.fingerprint.check}
+        onClick={() => void check()}
+        disabled={master.length === 0 || busy}
+        className={busy ? 'opacity-60' : undefined}
+      >
+        <ShieldIcon className="size-5" />
+      </IconButton>
+    </>
   )
 }
 

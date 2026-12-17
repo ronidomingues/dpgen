@@ -57,11 +57,13 @@ export const en: Dictionary = {
       hide: 'Hide master password',
     },
 
+    linkWarning: 'These settings came from a link and produce a weaker password than the default (short, or with the Fast profile). Check them before using it on an important account.',
+
     fingerprint: {
       label: 'Fingerprint',
-      hint: 'These three symbols depend only on your master password. Memorize them: if they change, you mistyped it.',
-      toggle: 'Show fingerprint',
-      privacy: 'Do not share or photograph this mark.',
+      check: 'Check the master password',
+      hint: 'The shield shows, for 10 seconds, three symbols that depend only on your master password. Memorize them: if they change, you mistyped it.',
+      privacy: 'Do not photograph or share this mark.',
     },
 
     service: {
@@ -334,8 +336,8 @@ export const en: Dictionary = {
         a: 'The entire cryptographic core fits in five small files, the specification is written out in plain prose, and there is a zero-dependency reference implementation in Node. The test suite compares both implementations character by character.',
       },
       {
-        q: 'What is the fingerprint next to the master password?',
-        a: 'Three symbols derived only from your master. Because they appear before you generate anything, they catch a typo immediately. In exchange, they expose 24 bits of a fast hash of your master — so they should not be photographed or shared, and they can be turned off.',
+        q: 'What is the shield next to the master password for?',
+        a: 'It checks your master. If you mistype it, DPGen does not warn you: it silently generates a different password and you only find out at login. Tap the shield and, for 10 seconds, three symbols derived only from your master appear; if they are the usual ones, you typed it right. They only show when you ask, cost the same as testing a real password, and expose 24 bits of the whole master — so do not photograph or share them.',
       },
     ],
   },

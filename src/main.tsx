@@ -4,6 +4,9 @@ import { registerSW } from 'virtual:pwa-register'
 import { App } from './App'
 import './index.css'
 
+// Dentro de um quadro de outra página, `public/frame-guard.js` já apagou tudo.
+if ((window as unknown as { __dpgenFramed?: boolean }).__dpgenFramed) throw new Error('embutido em quadro')
+
 const container = document.getElementById('root')
 if (!container) throw new Error('#root não encontrado')
 

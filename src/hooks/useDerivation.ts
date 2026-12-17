@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { DerivationInput } from '../crypto/spec'
-import type { DeriveRequest, DeriveResponse } from '../crypto/worker-protocol'
+import type {
+  DeriveRequest,
+  FingerprintRequest,
+  WorkerResponse,
+} from '../crypto/worker-protocol'
 
 export interface DerivationResult {
   password: string
@@ -25,6 +29,11 @@ export type DerivationStatus = 'idle' | 'working' | 'done' | 'error'
 export function useDerivation() {
   const workerRef = useRef<Worker | null>(null)
   const requestId = useRef(0)
+  const fingerprintId = useRef(0)
+  const inFlight = useRef(0)
+  const pending = useRef(
+    new Map<number, { resolve: (bytes: Uint8Array) => void; reject: (reason: Error) => void }>(),
+  )
   const [status, setStatus] = useState<DerivationStatus>('idle')
   const [result, setResult] = useState<DerivationResult | null>(null)
   const [error, setError] = useState<DerivationFailure | null>(null)
@@ -32,6 +41,10 @@ export function useDerivation() {
   const disposeWorker = useCallback(() => {
     workerRef.current?.terminate()
     workerRef.current = null
+    inFlight.current = 0
+    // Conferências em voo morrem junto com o worker (e levam a mestra com ele).
+    for (const { reject } of pending.current.values()) reject(new Error('cancelado'))
+    pending.current.clear()
   }, [])
 
   useEffect(() => disposeWorker, [disposeWorker])
@@ -42,8 +55,22 @@ export function useDerivation() {
       type: 'module',
       name: 'dpgen-kdf',
     })
-    worker.onmessage = (event: MessageEvent<DeriveResponse>) => {
+    worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
       const response = event.data
+      // Terminou o último pedido em voo: encerra o worker, para a senha-mestra
+      // não ficar retida na memória dele enquanto a pessoa lê o resultado.
+      inFlight.current = Math.max(0, inFlight.current - 1)
+      queueMicrotask(() => {
+        if (inFlight.current === 0) disposeWorker()
+      })
+      if (response.op === 'fingerprint') {
+        const waiting = pending.current.get(response.id)
+        pending.current.delete(response.id)
+        if (!waiting) return
+        if (response.ok) waiting.resolve(response.bytes)
+        else waiting.reject(new Error(response.message))
+        return
+      }
       if (response.id !== requestId.current) return // resposta obsoleta
       if (response.ok) {
         setResult({ password: response.password, elapsedMs: response.elapsedMs })
@@ -72,9 +99,24 @@ export function useDerivation() {
       setStatus('working')
       setError(null)
       setResult(null)
-      const request: DeriveRequest = { id: requestId.current, input }
+      const request: DeriveRequest = { op: 'derive', id: requestId.current, input }
+      inFlight.current += 1
       ensureWorker().postMessage(request)
     },
+    [ensureWorker],
+  )
+
+  /** Impressão digital da mestra (Argon2id "fast"), calculada só quando pedida. */
+  const fingerprint = useCallback(
+    (master: string) =>
+      new Promise<Uint8Array>((resolve, reject) => {
+        fingerprintId.current += 1
+        const id = fingerprintId.current
+        pending.current.set(id, { resolve, reject })
+        const request: FingerprintRequest = { op: 'fingerprint', id, master }
+        inFlight.current += 1
+        ensureWorker().postMessage(request)
+      }),
     [ensureWorker],
   )
 
@@ -87,5 +129,5 @@ export function useDerivation() {
     disposeWorker()
   }, [disposeWorker])
 
-  return { status, result, error, derive, reset }
+  return { status, result, error, derive, fingerprint, reset }
 }
